@@ -6,9 +6,9 @@
   "type": "module",
   "scripts": {
     "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",
-    "build:compile": "cross-env next build --experimental-build-mode compile",
-    "build:generate": "cross-env next build --experimental-build-mode generate",
-    "build:all": "cross-env next build --experimental-build-mode compile && cross-env next build --experimental-build-mode generate",
+    "build:compile": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build --experimental-build-mode compile",
+    "build:generate": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build --experimental-build-mode generate",
+    "build:all": "pnpm run build:compile && pnpm run build:generate",
     "prebuild:dev": "pnpm generate:all && pnpm dev",
     "prebuild": "pnpm generate:all",
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",

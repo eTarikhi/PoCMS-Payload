@@ -11,17 +11,24 @@
  *   node scripts/generate.mjs types importmap db-schema graphql
  */
 import { spawnSync } from 'node:child_process'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const payloadBin = path.join(repoRoot, 'node_modules', 'payload', 'bin.js')
+const payloadGraphqlBin = path.join(repoRoot, 'node_modules', '@payloadcms', 'graphql', 'bin.js')
 
 const GENERATORS = {
-  types: ['payload', ['generate:types']],
-  importmap: ['payload', ['generate:importmap']],
-  'db-schema': ['payload', ['generate:db-schema']],
-  graphql: ['payload-graphql', ['generate:schema']],
+  types: [payloadBin, ['generate:types']],
+  importmap: [payloadBin, ['generate:importmap']],
+  'db-schema': [payloadBin, ['generate:db-schema']],
+  graphql: [payloadGraphqlBin, ['generate:schema']],
 }
 
 const env = {
   ...process.env,
-  BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN || 'vercel_blob_rw_codegen0_placeholder0',
+  BLOB_READ_WRITE_TOKEN:
+    process.env.BLOB_READ_WRITE_TOKEN || 'vercel_blob_rw_codegen0_placeholder0',
   PAYLOAD_SECRET: process.env.PAYLOAD_SECRET || 'codegen-placeholder-secret',
   NODE_OPTIONS: [process.env.NODE_OPTIONS, '--no-deprecation'].filter(Boolean).join(' '),
   PAYLOAD_CONFIG_PATH: process.env.PAYLOAD_CONFIG_PATH || 'src/payload.config.ts',
@@ -34,7 +41,7 @@ if (requested.length === 0 || requested.some((name) => !(name in GENERATORS))) {
 }
 
 for (const name of requested) {
-  const [command, args] = GENERATORS[name]
-  const result = spawnSync(command, args, { env, shell: process.platform === 'win32', stdio: 'inherit' })
+  const [scriptPath, args] = GENERATORS[name]
+  const result = spawnSync(process.execPath, [scriptPath, ...args], { env, stdio: 'inherit' })
   if (result.status !== 0) process.exit(result.status ?? 1)
 }

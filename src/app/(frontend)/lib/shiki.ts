@@ -81,11 +81,13 @@ export const LANGUAGE_LABELS: Record<string, string> = {
   plain: 'Text',
 }
 
-let highlighterSingleton: HighlighterCore | null = null
+const globalHighlighter = globalThis as typeof globalThis & {
+  __pocmsShikiHighlighter?: HighlighterCore
+}
 
 function getShikiHighlighter(): HighlighterCore {
-  if (!highlighterSingleton) {
-    highlighterSingleton = createHighlighterCoreSync({
+  if (!globalHighlighter.__pocmsShikiHighlighter) {
+    globalHighlighter.__pocmsShikiHighlighter = createHighlighterCoreSync({
       themes: [darkPlus],
       langs: [
         typescript,
@@ -108,7 +110,7 @@ function getShikiHighlighter(): HighlighterCore {
       engine: createJavaScriptRegexEngine(),
     })
   }
-  return highlighterSingleton
+  return globalHighlighter.__pocmsShikiHighlighter
 }
 
 /**
