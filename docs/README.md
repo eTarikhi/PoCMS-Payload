@@ -11,6 +11,8 @@ This repository is organized into a small set of topic-based guides. Use the pag
 ## Reference and operations
 
 - [API reference](api.md) — REST and GraphQL usage
+- [Public persisted GraphQL status](public-persisted-graphql.md) — `POST /api/fgql` 16-operation contract, REST media boundary, and PostgreSQL HTTP proof
+- [GraphQL migration comparison & risk register](graphql-migration-comparison-and-risks.md) — initial plan vs. delivered phases, changed files, remaining steps, and conflict/incompatibility risks
 - [Database architecture & Neon roadmap](database-architecture.md) — PostgreSQL schema audit, Neon pooling/autoscaling, and phased optimization roadmap
 - [Deployment](deployment.md) — Docker, Vercel, and production setup
 - [Development and troubleshooting](development.md) — common issues and workflows
