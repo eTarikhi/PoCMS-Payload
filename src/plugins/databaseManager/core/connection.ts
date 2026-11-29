@@ -54,9 +54,185 @@ export function resolvePostgresUrls(env: NodeJS.ProcessEnv = process.env): {
   return { pooledUrl, unpooledUrl, diagnostics }
 }
 
+export interface CheckedOutPoolSession {
+  query<R extends Record<string, unknown> = Record<string, unknown>>(
+    text: string,
+    values?: unknown[],
+  ): Promise<{ rows?: R[]; rowCount?: number | null }>
+  release(destroyOrErr?: boolean | Error): void
+  on?(event: 'error', listener: (err: Error) => void): unknown
+  removeListener?(event: 'error', listener: (err: Error) => void): unknown
+}
+
+type ConnectablePoolLike = {
+  query: (
+    text: string,
+    values?: unknown[],
+  ) => Promise<{ rows?: unknown[]; rowCount?: number | null }>
+  connect?: () => Promise<CheckedOutPoolSession>
+}
+
+/**
+ * Checks out a single dedicated session (`PoolClient` / `VercelPoolClient`) from Payload's active
+ * database pool (`db.pool` or `db.drizzle.$client`) and guarantees `release()` in `finally`.
+ *
+ * Unlike `pool.query(...)` (which dispatches every call onto a potentially different pooled client),
+ * `withPayloadPoolSession` pins all statements (`BEGIN READ ONLY` -> `SET LOCAL` -> `SELECT` ->
+ * `ROLLBACK`, or `BEGIN` -> `TRUNCATE` -> `INSERT` -> `COMMIT`) onto the exact same session over
+ * Payload's already-proven WebSocket `:443` / pool transport without opening a raw TCP `:5432` socket.
+ */
+export async function withPayloadPoolSession<T>(
+  payload: Payload | null | undefined,
+  fn: (executor: SqlExecutor) => Promise<T>,
+): Promise<{ usedPoolSession: true; value: T } | { usedPoolSession: false }> {
+  const pool = resolvePayloadPoolClient(payload) as ConnectablePoolLike | null
+  if (!pool || typeof pool.connect !== 'function') {
+    return { usedPoolSession: false }
+  }
+
+  const client = await pool.connect()
+  let sessionErrored = false
+  const onSessionError = () => {
+    sessionErrored = true
+  }
+  client.on?.('error', onSessionError)
+
+  try {
+    const executor: SqlExecutor = {
+      async query<R extends Record<string, unknown> = Record<string, unknown>>(
+        text: string,
+        values?: unknown[],
+      ): Promise<SqlQueryResult<R>> {
+        const res = await client.query<R>(text, values)
+        return {
+          rows: (res?.rows ?? []) as R[],
+          rowCount: res?.rowCount ?? null,
+        }
+      },
+    }
+    const value = await fn(executor)
+    return { usedPoolSession: true, value }
+  } catch (err) {
+    sessionErrored = true
+    throw err
+  } finally {
+    client.removeListener?.('error', onSessionError)
+    try {
+      client.release(sessionErrored)
+    } catch {
+      // Ignore double-release if underlying driver already destroyed the client
+    }
+  }
+}
+
+type IdlePoolInspector = {
+  idleCount?: number
+  totalCount?: number
+  waitingCount?: number
+  _idle?: Array<{
+    client?: {
+      end?: () => unknown
+    }
+    timeoutId?: ReturnType<typeof setTimeout>
+  }>
+  _remove?: (client: unknown) => void
+}
+
+/**
+ * Evicts idle connections currently held by Payload's in-process `VercelPool` / `pg.Pool` (both on
+ * primary and read-replica pools when configured) without closing the pool itself (`pool.end()`
+ * would permanently break the running app).
+ *
+ * Why this is critical during local `pnpm dev` / `pnpm start`:
+ * Open pooled sessions that previously queried `articles`, `media`, `users`, etc. or hold a lingering
+ * transaction snapshot can block `TRUNCATE TABLE ... CASCADE`, `ALTER TABLE ... ADD CONSTRAINT`, or
+ * `DROP TABLE` inside `executeLogicalRestore` / `apply-neon-optimizations` until `query_timeout`
+ * expires. Draining idle pool clients releases backend catalog/table locks immediately while allowing
+ * subsequent requests to open fresh pooled connections seamlessly.
+ */
+export async function drainIdlePayloadPoolClients(payload?: Payload | null): Promise<number> {
+  if (!payload?.db) return 0
+  const db = payload.db as {
+    pool?: IdlePoolInspector
+    primaryDrizzle?: { $client?: IdlePoolInspector }
+    drizzle?: {
+      $client?: IdlePoolInspector
+      $primary?: { $client?: IdlePoolInspector }
+    }
+  }
+
+  const uniquePools = new Set<IdlePoolInspector>()
+  for (const candidate of [
+    db.pool,
+    db.primaryDrizzle?.$client,
+    db.drizzle?.$primary?.$client,
+    db.drizzle?.$client,
+  ]) {
+    if (candidate && typeof candidate === 'object') {
+      uniquePools.add(candidate)
+    }
+  }
+
+  let evicted = 0
+  for (const pool of uniquePools) {
+    if (Array.isArray(pool._idle) && typeof pool._remove === 'function' && pool._idle.length > 0) {
+      for (const item of [...pool._idle]) {
+        if (item?.client) {
+          try {
+            pool._remove(item.client)
+            evicted += 1
+          } catch {
+            // Non-fatal
+          }
+        }
+      }
+    }
+  }
+  return evicted
+}
+
+/**
+ * Terminates other idle-in-transaction or conflicting lock-holding backends owned by the current role
+ * on the current database (`pg_terminate_backend`), excluding `pg_backend_pid()`. Safe on Neon
+ * `neondb_owner` without `SUPERUSER` because PostgreSQL allows roles to signal their own backends.
+ */
+export async function terminateConflictingDatabaseBackends(executor: SqlExecutor): Promise<number> {
+  try {
+    const res = await executor.query<{ terminated_count: number | string }>(`
+      WITH targets AS (
+        SELECT a.pid
+        FROM pg_stat_activity a
+        WHERE a.datname = current_database()
+          AND a.pid <> pg_backend_pid()
+          AND a.usename = current_user
+          AND (
+            a.state LIKE 'idle in transaction%'
+            OR EXISTS (
+              SELECT 1
+              FROM pg_locks blocker
+              JOIN pg_locks waiter
+                ON blocker.locktype = waiter.locktype
+               AND blocker.database IS NOT DISTINCT FROM waiter.database
+               AND blocker.relation IS NOT DISTINCT FROM waiter.relation
+              WHERE blocker.pid = a.pid
+                AND blocker.granted
+                AND NOT waiter.granted
+            )
+          )
+      )
+      SELECT COUNT(*) FILTER (WHERE pg_terminate_backend(pid))::int AS terminated_count
+      FROM targets
+    `)
+    return Number(res.rows[0]?.terminated_count ?? 0)
+  } catch {
+    return 0
+  }
+}
+
 /**
  * Wraps Payload's active database pool / Drizzle instance as a `SqlExecutor` for zero-overhead
- * monitoring queries, falling back to a short-lived `pg.Client` if Payload's pool isn't initialized.
+ * monitoring queries, falling back to `withDirectPostgresClient` (which prefers WebSocket `:443` on
+ * Neon hosts) if Payload's pool isn't initialized.
  */
 export function createPayloadSqlExecutor(
   payload: Payload,
@@ -92,7 +268,10 @@ export function createPayloadSqlExecutor(
         values?: unknown[],
       ): Promise<SqlQueryResult<T>> {
         if (values && values.length > 0) {
-          return withDirectPostgresClient((client) => client.query<T>(text, values), { env })
+          return withDirectPostgresClient((client) => client.query<T>(text, values), {
+            env,
+            preferUnpooled: false,
+          })
         }
         const res = await drizzle.execute!(sql.raw(text))
         return {
@@ -111,7 +290,10 @@ export function createPayloadSqlExecutor(
       text: string,
       values?: unknown[],
     ): Promise<SqlQueryResult<T>> {
-      return withDirectPostgresClient((client) => client.query<T>(text, values), { env })
+      return withDirectPostgresClient((client) => client.query<T>(text, values), {
+        env,
+        preferUnpooled: false,
+      })
     },
   }
 }
@@ -323,13 +505,12 @@ function buildDirectCandidates(
   if (preferUnpooled) {
     if (unpooledUrl) {
       pushCandidate('POSTGRES_URL_NON_POOLING', unpooledUrl)
-    } else if (pooledUrl) {
+    }
+    if (pooledUrl) {
       const derivedDirect = deriveNeonDirectUrlFromPooled(pooledUrl)
       if (derivedDirect) {
         pushCandidate('Neon direct endpoint (derived from POSTGRES_URL)', derivedDirect)
       }
-    }
-    if (pooledUrl) {
       pushCandidate('POSTGRES_URL', pooledUrl)
     }
   } else {
@@ -353,17 +534,15 @@ function buildDirectCandidates(
  *
  * Resilient local & serverless transport strategy:
  * 1. Ensures IPv4-first DNS + `1.1.1.1` / DoH fallback and Node 20–24 `ws` `ErrorEvent` patches are active.
- * 2. Connects via WebSocket `:443` (`@vercel/postgres` `VercelClient`, matching Payload's own
- *    `VercelPool` transport) as a seamless fallback whenever outbound TCP `:5432` (`pg.Client`) is
- *    blocked/firewalled locally or times out, and prefers WebSocket `:443` first on Neon hosts if
- *    TCP `:5432` was already observed unreachable in this process.
- * 3. Falls back across candidate URLs (e.g. stale `POSTGRES_URL_NON_POOLING` -> `POSTGRES_URL`) if
- *    an earlier candidate cannot connect.
+ * 2. On Neon / Vercel Postgres hosts (`*.neon.tech`, `*.vercel-storage.com`), connects via WebSocket
+ *    `:443` (`@vercel/postgres` `VercelClient`) **first** — matching Payload's own `VercelPool`
+ *    transport so outbound TCP `:5432` firewalls/VPNs never trigger `timeout expired` — and falls
+ *    back to raw TCP `:5432` (`pg.Client`) if WebSocket `:443` is unavailable or fails.
+ * 3. Falls back across candidate URLs (e.g. stale `POSTGRES_URL_NON_POOLING` -> derived direct
+ *    endpoint -> `POSTGRES_URL`) if an earlier candidate cannot connect.
  */
-let neonTcpPortBlockedInProcess = false
-
 export function resetDirectTransportPreferenceForTests(): void {
-  neonTcpPortBlockedInProcess = false
+  // Retained as a no-op helper for test compatibility; Neon hosts deterministically prefer WSS :443 first.
 }
 
 export const withDirectPostgresClient: DirectClientRunner = async (fn, options = {}) => {
@@ -388,9 +567,8 @@ export const withDirectPostgresClient: DirectClientRunner = async (fn, options =
   const resolvedWsFactory =
     wsClientFactory !== undefined ? wsClientFactory : loadVercelClientConstructor()
 
-  // When outbound TCP :5432 is silently dropped by a local ISP/VPN/firewall while Neon WebSocket :443
-  // is available, cap the initial TCP probe so the fallback to WSS :443 completes well inside HTTP
-  // request timeouts while still allowing cold Neon compute wakeups on WSS :443 the full timeout budget.
+  // Cap TCP fallback probes on Neon hosts when WebSocket :443 already ran so multi-candidate
+  // failover completes well inside HTTP request timeouts.
   const tcpProbeTimeoutMs = resolvedWsFactory
     ? Math.min(resolvedConnectTimeoutMs, 10_000)
     : resolvedConnectTimeoutMs
@@ -441,8 +619,13 @@ export const withDirectPostgresClient: DirectClientRunner = async (fn, options =
       }
     }
 
+    // On Neon / Vercel Postgres hosts, always prefer WebSocket :443 first (matching Payload's
+    // `@payloadcms/db-vercel-postgres` `VercelPool` transport) unless a custom `tcpClientFactory`
+    // was explicitly injected without `wsClientFactory` in unit tests.
     const preferWsFirst =
-      candidate.supportsNeonWebSocket && Boolean(resolvedWsFactory) && neonTcpPortBlockedInProcess
+      candidate.supportsNeonWebSocket &&
+      Boolean(resolvedWsFactory) &&
+      (wsClientFactory !== undefined || options.tcpClientFactory === undefined)
 
     let connectedClient: DirectConnectableClient | null = null
     let activeTransport: 'tcp' | 'ws' = preferWsFirst ? 'ws' : 'tcp'
@@ -451,12 +634,14 @@ export const withDirectPostgresClient: DirectClientRunner = async (fn, options =
       connectedClient = await tryConnectTransport('ws')
       if (!connectedClient) {
         const lastWsErr = connectAttempts[connectAttempts.length - 1]?.error
-        if (!isFatalAuthOrCatalogConnectError(lastWsErr)) {
+        const { code } = extractTransportErrorDetails(lastWsErr)
+        if (
+          code !== 'ENOTFOUND' &&
+          code !== 'EAI_AGAIN' &&
+          !isFatalAuthOrCatalogConnectError(lastWsErr)
+        ) {
           activeTransport = 'tcp'
           connectedClient = await tryConnectTransport('tcp')
-          if (connectedClient) {
-            neonTcpPortBlockedInProcess = false
-          }
         }
       }
     } else {
@@ -466,9 +651,6 @@ export const withDirectPostgresClient: DirectClientRunner = async (fn, options =
         if (shouldAttemptWebSocketFallback(lastTcpErr, candidate.supportsNeonWebSocket)) {
           activeTransport = 'ws'
           connectedClient = await tryConnectTransport('ws')
-          if (connectedClient && wsClientFactory === undefined) {
-            neonTcpPortBlockedInProcess = true
-          }
         }
       }
     }

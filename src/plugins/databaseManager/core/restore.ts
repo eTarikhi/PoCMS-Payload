@@ -17,16 +17,15 @@ import {
 } from '../shared'
 
 import {
+  createPayloadSqlExecutor,
+  drainIdlePayloadPoolClients,
   quoteIdent,
+  terminateConflictingDatabaseBackends,
   withDirectPostgresClient,
   type DirectClientRunner,
   type SqlExecutor,
 } from './connection'
-import {
-  resolveBackupEncryptionSecret,
-  unpackBackupDocument,
-  unpackLogicalBackup,
-} from './crypto'
+import { resolveBackupEncryptionSecret, unpackBackupDocument, unpackLogicalBackup } from './crypto'
 import {
   analyzeSqlRestoreStatements,
   coerceCsvCellValue,
@@ -82,7 +81,7 @@ function orderSelfReferencingRows(table: BackupTableDump): Array<Record<string, 
   let progress = true
   while (remaining.length > 0 && progress) {
     progress = false
-    for (let i = 0; i < remaining.length; ) {
+    for (let i = 0; i < remaining.length;) {
       const row = remaining[i]!
       const ready = selfFkCols.every((col) => {
         const refVal = row[col]
@@ -144,10 +143,7 @@ async function fetchTargetSchemaMap(
   return map
 }
 
-async function fetchPrimaryKeyColumns(
-  executor: SqlExecutor,
-  tableName: string,
-): Promise<string[]> {
+async function fetchPrimaryKeyColumns(executor: SqlExecutor, tableName: string): Promise<string[]> {
   const pkRes = await executor.query<{ column_name: string }>(
     `
       SELECT kcu.column_name
@@ -402,7 +398,7 @@ export async function dryRunLogicalRestore(
  * without requiring PostgreSQL `SUPERUSER`. Any error rolls back the entire transaction cleanly.
  */
 export async function executeLogicalRestore(
-  _payload: Payload,
+  payload: Payload,
   rawBackupBytes: Buffer | Uint8Array | string,
   options: {
     env?: NodeJS.ProcessEnv
@@ -462,8 +458,15 @@ export async function executeLogicalRestore(
     }
   }
 
+  // Release idle in-process Payload pool connections before starting the atomic restore so
+  // lingering pooled sessions never hold table/catalog locks against `TRUNCATE TABLE ... CASCADE`
+  // or `ALTER TABLE` statements.
+  await drainIdlePayloadPoolClients(payload)
+
   const txResult = await directRunner(
     async (executor, { usedUnpooledConnection }) => {
+      await terminateConflictingDatabaseBackends(executor)
+
       // ------------------------------------------------------------------
       // Mode 1: Atomic SQL Script Execution (`.sql`)
       // ------------------------------------------------------------------
@@ -476,6 +479,7 @@ export async function executeLogicalRestore(
 
         await executor.query('BEGIN')
         try {
+          await executor.query(`SET LOCAL lock_timeout = '15000ms'`).catch(() => undefined)
           const lockRes = await executor.query<{ locked: boolean }>(
             `SELECT pg_try_advisory_xact_lock($1) AS locked`,
             [RESTORE_ADVISORY_LOCK_KEY],
@@ -507,6 +511,9 @@ export async function executeLogicalRestore(
             syncedSequences += 1
           }
 
+          // Refresh planner stats on the already-open session before committing so no second
+          // connection handshake is required after restore.
+          await executor.query('ANALYZE').catch(() => undefined)
           await executor.query('COMMIT')
           return {
             restoredTables: analysis.referencedTables.length,
@@ -546,6 +553,7 @@ export async function executeLogicalRestore(
 
         await executor.query('BEGIN')
         try {
+          await executor.query(`SET LOCAL lock_timeout = '15000ms'`).catch(() => undefined)
           const lockRes = await executor.query<{ locked: boolean }>(
             `SELECT pg_try_advisory_xact_lock($1) AS locked`,
             [RESTORE_ADVISORY_LOCK_KEY],
@@ -580,10 +588,7 @@ export async function executeLogicalRestore(
                   : ` ON CONFLICT (${pkSql}) DO NOTHING`
             }
 
-            const batchSize = Math.max(
-              1,
-              Math.min(200, Math.floor(10_000 / sharedColumns.length)),
-            )
+            const batchSize = Math.max(1, Math.min(200, Math.floor(10_000 / sharedColumns.length)))
             for (let offset = 0; offset < parsed.rows.length; offset += batchSize) {
               const chunk = parsed.rows.slice(offset, offset + batchSize)
               const params: unknown[] = []
@@ -618,6 +623,7 @@ export async function executeLogicalRestore(
             syncedSequences += 1
           }
 
+          await executor.query(`ANALYZE public.${quoteIdent(csvTable)}`).catch(() => undefined)
           await executor.query('COMMIT')
           return {
             restoredTables: 1,
@@ -654,6 +660,7 @@ export async function executeLogicalRestore(
 
       await executor.query('BEGIN')
       try {
+        await executor.query(`SET LOCAL lock_timeout = '15000ms'`).catch(() => undefined)
         const lockRes = await executor.query<{ locked: boolean }>(
           `SELECT pg_try_advisory_xact_lock($1) AS locked`,
           [RESTORE_ADVISORY_LOCK_KEY],
@@ -766,13 +773,15 @@ export async function executeLogicalRestore(
         for (const seq of liveSeqs) {
           const nextVal = Math.max(seq.maxId, 1)
           const isCalled = seq.maxId > 0
-          await executor.query(
-            `SELECT setval($1, $2::bigint, $3)`,
-            [`public.${quoteIdent(seq.sequenceName)}`, nextVal, isCalled],
-          )
+          await executor.query(`SELECT setval($1, $2::bigint, $3)`, [
+            `public.${quoteIdent(seq.sequenceName)}`,
+            nextVal,
+            isCalled,
+          ])
           syncedSequences += 1
         }
 
+        await executor.query('ANALYZE').catch(() => undefined)
         await executor.query('COMMIT')
         return {
           restoredTables: insertOrder.length,
@@ -785,18 +794,16 @@ export async function executeLogicalRestore(
         throw txError
       }
     },
-    { env, preferUnpooled: true, statementTimeoutMs: 120_000 },
+    { env, preferUnpooled: true, statementTimeoutMs: 180_000 },
   )
 
-  try {
-    await directRunner(
-      async (executor) => {
-        await executor.query('ANALYZE')
-      },
-      { env, preferUnpooled: true },
-    )
-  } catch {
-    // Non-fatal post-commit optimization.
+  // If a custom `directRunner` was not injected and we still want a post-commit stats touch over
+  // Payload's existing pool (zero new TCP/WS handshake), run best-effort `ANALYZE` on the pool.
+  if (!options.directRunner) {
+    const poolExecutor = createPayloadSqlExecutor(payload, env)
+    if (poolExecutor) {
+      await poolExecutor.query('ANALYZE').catch(() => undefined)
+    }
   }
 
   try {

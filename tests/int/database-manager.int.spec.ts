@@ -32,10 +32,12 @@ import {
 } from '@/plugins/databaseManager/core/codegen'
 import {
   deriveNeonDirectUrlFromPooled,
+  drainIdlePayloadPoolClients,
   normalizeDirectPostgresUrl,
   quoteIdent,
   resetDirectTransportPreferenceForTests,
   withDirectPostgresClient,
+  withPayloadPoolSession,
   type DirectClientConfig,
   type DirectClientRunner,
   type DirectConnectableClient,
@@ -173,6 +175,12 @@ function createMockPostgresCatalog() {
               max_connections: 100,
             },
           ] as unknown as T[],
+        }
+      }
+
+      if (normalized.includes('pg_terminate_backend')) {
+        return {
+          rows: [{ terminated_count: 0 }] as unknown as T[],
         }
       }
 
@@ -1245,7 +1253,7 @@ describe('Database Management Plugin — Multi-Format Backup/Restore, Codegen, A
     })
     expect(restored.ok).toBe(true)
     expect(restored.detectedFormat).toBe('sql')
-    expect(mockDb.executedSql[0]?.text).toBe('BEGIN')
+    expect(mockDb.executedSql.some((q) => q.text === 'BEGIN')).toBe(true)
     expect(mockDb.executedSql.some((q) => q.text === 'COMMIT')).toBe(true)
   })
 
@@ -1650,8 +1658,9 @@ describe('Database Management Plugin — Multi-Format Backup/Restore, Codegen, A
       mockDb.executedSql.some((q) => q.text === 'REINDEX TABLE CONCURRENTLY public."articles"'),
     ).toBe(true)
 
-    // 3. Stale `POSTGRES_URL_NON_POOLING` falls back to `POSTGRES_URL` cleanly, and skips `CONCURRENTLY`
-    //    when connected through `-pooler`
+    // 3. Stale `POSTGRES_URL_NON_POOLING` falls back to Neon's derived direct endpoint first (preserving
+    //    `CONCURRENTLY`!), and falls back all the way to `POSTGRES_URL` (`-pooler`, skipping `CONCURRENTLY`)
+    //    if only the pooler hostname is reachable.
     const staleUnpooledEnv = {
       NODE_ENV: 'test',
       POSTGRES_URL_NON_POOLING:
@@ -1660,7 +1669,7 @@ describe('Database Management Plugin — Multi-Format Backup/Restore, Codegen, A
     } as unknown as NodeJS.ProcessEnv
 
     mockDb.executedSql.length = 0
-    const fallbackReindex = await runDatabaseRepairAction(fakePayload, 'reindex-public', {
+    const derivedDirectReindex = await runDatabaseRepairAction(fakePayload, 'reindex-public', {
       env: staleUnpooledEnv,
       directRunner: (fn, opts) =>
         withDirectPostgresClient(fn, {
@@ -1686,9 +1695,183 @@ describe('Database Management Plugin — Multi-Format Backup/Restore, Codegen, A
           },
         }),
     })
-    expect(fallbackReindex.ok).toBe(true)
-    expect(fallbackReindex.usedUnpooledConnection).toBe(false)
-    expect(fallbackReindex.details.concurrent).toBe(false)
+    expect(derivedDirectReindex.ok).toBe(true)
+    expect(derivedDirectReindex.usedUnpooledConnection).toBe(true)
+    expect(derivedDirectReindex.details.concurrent).toBe(true)
+    expect(
+      mockDb.executedSql.some((q) => q.text === 'REINDEX TABLE CONCURRENTLY public."articles"'),
+    ).toBe(true)
+
+    mockDb.executedSql.length = 0
+    const poolerOnlyReindex = await runDatabaseRepairAction(fakePayload, 'reindex-public', {
+      env: staleUnpooledEnv,
+      directRunner: (fn, opts) =>
+        withDirectPostgresClient(fn, {
+          ...opts,
+          tcpClientFactory: blockedTcpFactory,
+          wsClientFactory: (cfg) => {
+            if (!cfg.connectionString.includes('-pooler.')) {
+              return {
+                async connect() {
+                  throw new Error('timeout expired')
+                },
+                async query() {
+                  throw new Error('unreachable')
+                },
+                async end() {},
+              }
+            }
+            return workingWsFactory(cfg)
+          },
+        }),
+    })
+    expect(poolerOnlyReindex.ok).toBe(true)
+    expect(poolerOnlyReindex.usedUnpooledConnection).toBe(false)
+    expect(poolerOnlyReindex.details.concurrent).toBe(false)
     expect(mockDb.executedSql.some((q) => q.text === 'REINDEX TABLE public."articles"')).toBe(true)
+  })
+
+  it('connects via WebSocket :443 FIRST on Neon hosts for SQL Restore (.sql, .json, .csv), drains idle pool locks, and pins SQL Inspector onto Payload pool sessions', async () => {
+    const mockDb = createMockPostgresCatalog()
+    let tcpConnectCount = 0
+    const wsConnectUrls: string[] = []
+
+    const shouldNeverRunOnNeonTcp: (cfg: DirectClientConfig) => DirectConnectableClient = () => ({
+      async connect() {
+        tcpConnectCount += 1
+        throw new Error('timeout expired')
+      },
+      async query() {
+        throw new Error('unreachable')
+      },
+      async end() {},
+    })
+
+    const wsFactory: (cfg: DirectClientConfig) => DirectConnectableClient = (cfg) => {
+      wsConnectUrls.push(cfg.connectionString)
+      return {
+        async connect() {},
+        async query<R extends Record<string, unknown> = Record<string, unknown>>(
+          text: string,
+          values?: unknown[],
+        ) {
+          return mockDb.executor.query<R>(text, values)
+        },
+        async end() {},
+      }
+    }
+
+    const removedIdleClients: unknown[] = []
+    const idleClientA = { id: 'idle-a' }
+    const idleClientB = { id: 'idle-b' }
+    const sessionQueries: string[] = []
+    let sessionReleased = false
+
+    const fakePayloadWithPool = {
+      config: { collections: [] },
+      db: {
+        drizzle: {
+          $client: {
+            _idle: [{ client: idleClientA }, { client: idleClientB }],
+            _remove: (c: unknown) => {
+              removedIdleClients.push(c)
+            },
+            query: <R extends Record<string, unknown> = Record<string, unknown>>(
+              text: string,
+              values?: unknown[],
+            ) => mockDb.executor.query<R>(text, values),
+            connect: async () => ({
+              query: async <R extends Record<string, unknown> = Record<string, unknown>>(
+                text: string,
+                values?: unknown[],
+              ) => {
+                sessionQueries.push(text.replace(/\s+/g, ' ').trim())
+                return mockDb.executor.query<R>(text, values)
+              },
+              release: () => {
+                sessionReleased = true
+              },
+            }),
+          },
+        },
+      },
+    } as unknown as Payload
+
+    const neonEnv = {
+      NODE_ENV: 'test',
+      POSTGRES_URL:
+        'postgresql://u:p@ep-restore-test-pooler.eu-central-1.aws.neon.tech/pocms?sslmode=require',
+    } as unknown as NodeJS.ProcessEnv
+
+    const exportedSql = await exportFormattedDatabaseBackup(mockDb.executor, {
+      format: 'sql',
+      contentMode: 'schema-and-data',
+      redactSecrets: false,
+      compress: false,
+    })
+
+    const sqlText = exportedSql.bytes.toString('utf8')
+    // FK DDL checks `pg_constraint` first so existing FKs never acquire unnecessary `AccessExclusiveLock`
+    expect(sqlText).toContain('IF NOT EXISTS (SELECT 1 FROM pg_constraint')
+
+    // SQL Restore executes in 1 WebSocket :443 connection (zero TCP :5432 timeout probes, zero second connect!)
+    mockDb.executedSql.length = 0
+    const restoreRes = await executeLogicalRestore(fakePayloadWithPool, exportedSql.bytes, {
+      env: neonEnv,
+      filename: exportedSql.filename,
+      directRunner: (fn, opts) =>
+        withDirectPostgresClient(fn, {
+          ...opts,
+          tcpClientFactory: shouldNeverRunOnNeonTcp,
+          wsClientFactory: wsFactory,
+        }),
+    })
+
+    expect(restoreRes.ok).toBe(true)
+    expect(restoreRes.detectedFormat).toBe('sql')
+    expect(restoreRes.usedUnpooledConnection).toBe(true)
+    expect(tcpConnectCount).toBe(0)
+    expect(wsConnectUrls).toEqual([
+      'postgresql://u:p@ep-restore-test.eu-central-1.aws.neon.tech/pocms?sslmode=verify-full',
+    ])
+    expect(removedIdleClients).toEqual([idleClientA, idleClientB])
+    expect(mockDb.executedSql.some((q) => q.text.includes('pg_terminate_backend'))).toBe(true)
+    expect(
+      mockDb.executedSql.some((q) => q.text.includes(`SET LOCAL lock_timeout = '15000ms'`)),
+    ).toBe(true)
+
+    // Portable pg_dump SQL sanitation: `ALTER ... OWNER TO` and `SET transaction_timeout` are skipped cleanly
+    const pgDumpAnalysis = analyzeSqlRestoreStatements(`
+      SET transaction_timeout = 0;
+      ALTER TABLE public.articles OWNER TO postgres;
+      INSERT INTO public."media" ("id", "filename") VALUES (10, 'imported.png');
+    `)
+    expect(pgDumpAnalysis.executableStatements).toEqual([
+      `INSERT INTO public."media" ("id", "filename") VALUES (10, 'imported.png')`,
+    ])
+    expect(pgDumpAnalysis.warnings.length).toBe(2)
+
+    // `COPY ... FROM stdin` gives a clear actionable message instead of syntax error
+    expect(() =>
+      analyzeSqlRestoreStatements(`COPY public.media (id, filename) FROM stdin;\n1\ta.png\n\\.\n`),
+    ).toThrow(/pg_dump --inserts/)
+
+    // SQL Inspector reuses Payload's active pool via `pool.connect()` -> `release()` with zero standalone connect!
+    const inspectorRes = await executeReadOnlyDiagnosticQuery('SELECT * FROM public."users"', {
+      payload: fakePayloadWithPool,
+      env: neonEnv,
+    })
+    expect(inspectorRes.rowCount).toBe(1)
+    expect(inspectorRes.rows[0]?.hash).toBe('[REDACTED]')
+    expect(sessionReleased).toBe(true)
+    expect(sessionQueries[0]).toBe('BEGIN READ ONLY')
+    expect(sessionQueries[sessionQueries.length - 1]).toBe('ROLLBACK')
+    expect(tcpConnectCount).toBe(0)
+    expect(wsConnectUrls).toHaveLength(1)
+
+    // `withPayloadPoolSession` and `drainIdlePayloadPoolClients` handle pools without `_idle` / `connect` gracefully
+    const emptySession = await withPayloadPoolSession({} as Payload, async () => 42)
+    expect(emptySession).toEqual({ usedPoolSession: false })
+    expect(await drainIdlePayloadPoolClients({} as Payload)).toBe(0)
   })
 })

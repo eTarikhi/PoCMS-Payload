@@ -82,13 +82,13 @@ const DB_TAB_ICON_CLASS = 'acn:size-3.5 acn:shrink-0 acn:@min-[1160px]:size-4'
 
 const DB_TAB_TRIGGER_BASE_CLASS = cn(
   // < 1000px container: symmetric hole-free CSS Grid cells with centered segmented-pill alignment
-  'acn:flex-none acn:w-full acn:min-w-0 acn:max-w-full acn:min-h-8 acn:justify-center acn:overflow-hidden acn:px-1.5 acn:py-1.5 acn:gap-1 acn:text-xs acn:hover:bg-background/40 acn:dark:hover:bg-input/15',
+  'acn:min-h-8 acn:w-full acn:max-w-full acn:min-w-0 acn:flex-none acn:justify-center acn:gap-1 acn:overflow-hidden acn:px-1.5 acn:py-1.5 acn:text-xs acn:hover:bg-background/40 acn:dark:hover:bg-input/15',
   // 700px – 999px container (12-column 4+3 tablet grid): spacious cell padding & 13px typography
-  'acn:@min-[700px]:px-2.5 acn:@min-[700px]:gap-1.5 acn:@min-[700px]:text-sm',
+  'acn:@min-[700px]:gap-1.5 acn:@min-[700px]:px-2.5 acn:@min-[700px]:text-sm',
   // 1000px – 1159px container (1366px/1440px/1080p@125% desktop): single-row proportional flex-auto bar
-  'acn:@min-[1000px]:w-auto acn:@min-[1000px]:flex-auto acn:@min-[1000px]:min-h-[32px] acn:@min-[1000px]:px-1.5 acn:@min-[1000px]:gap-1 acn:@min-[1000px]:text-xs',
+  'acn:@min-[1000px]:min-h-[32px] acn:@min-[1000px]:w-auto acn:@min-[1000px]:flex-auto acn:@min-[1000px]:gap-1 acn:@min-[1000px]:px-1.5 acn:@min-[1000px]:text-xs',
   // >= 1160px container (wide desktop): full 13px typography & 16px icons across single row
-  'acn:@min-[1160px]:px-2.5 acn:@min-[1160px]:gap-1.5 acn:@min-[1160px]:text-sm',
+  'acn:@min-[1160px]:gap-1.5 acn:@min-[1160px]:px-2.5 acn:@min-[1160px]:text-sm',
 )
 
 const DB_TAB_SPAN = {
@@ -125,8 +125,7 @@ export function DatabaseClient({
 
   // Backup & Restore state
   const [exportFormat, setExportFormat] = useState<BackupExportFormat>('sql')
-  const [exportContentMode, setExportContentMode] =
-    useState<BackupContentMode>('schema-and-data')
+  const [exportContentMode, setExportContentMode] = useState<BackupContentMode>('schema-and-data')
   const [csvExportTable, setCsvExportTable] = useState<string>(
     initialSnapshot.tables[0]?.tableName ?? 'articles',
   )
@@ -143,8 +142,7 @@ export function DatabaseClient({
   const [csvRestoreTable, setCsvRestoreTable] = useState<string>(
     initialSnapshot.tables[0]?.tableName ?? 'articles',
   )
-  const [csvRestoreStrategy, setCsvRestoreStrategy] =
-    useState<CsvRestoreStrategy>('upsert')
+  const [csvRestoreStrategy, setCsvRestoreStrategy] = useState<CsvRestoreStrategy>('upsert')
   const [dryRunReport, setDryRunReport] = useState<RestoreDryRunReport | null>(null)
   const [restoreConfirmText, setRestoreConfirmText] = useState('')
   const [createSafetySnapshot, setCreateSafetySnapshot] = useState(true)
@@ -161,8 +159,7 @@ export function DatabaseClient({
   const [seedCollections, setSeedCollections] = useState<string[]>([])
   const [seedGlobals, setSeedGlobals] = useState<string[]>([])
   const [seedAnonymize, setSeedAnonymize] = useState(true)
-  const [generatedArtifact, setGeneratedArtifact] =
-    useState<GeneratedArtifactPreview | null>(null)
+  const [generatedArtifact, setGeneratedArtifact] = useState<GeneratedArtifactPreview | null>(null)
 
   // Read-only SQL Inspector state
   const [sqlInput, setSqlInput] = useState<string>(
@@ -186,11 +183,24 @@ export function DatabaseClient({
 
   const health = classifyDatabaseHealth(snapshot.vitals, snapshot.hygiene)
 
+  const parseApiResponseJson = async <T extends Record<string, unknown>>(
+    res: Response,
+  ): Promise<T & { error?: string }> => {
+    const text = await res.text()
+    try {
+      return JSON.parse(text) as T & { error?: string }
+    } catch {
+      throw new Error(
+        text.trim().slice(0, 240) || `HTTP ${res.status} ${res.statusText || 'Error'}`.trim(),
+      )
+    }
+  }
+
   const refresh = async () => {
     setBusyKey('refresh')
     try {
       const res = await fetch(`${apiRoute}/admin-database`, { credentials: 'include' })
-      const data = (await res.json()) as DatabaseManagementSnapshot & { error?: string }
+      const data = await parseApiResponseJson<DatabaseManagementSnapshot>(res)
       if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`)
       setSnapshot(data)
       toast.success('Database telemetry refreshed.')
@@ -214,10 +224,11 @@ export function DatabaseClient({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       })
-      const data = (await res.json()) as T & {
-        snapshot?: DatabaseManagementSnapshot
-        error?: string
-      }
+      const data = await parseApiResponseJson<
+        T & {
+          snapshot?: DatabaseManagementSnapshot
+        }
+      >(res)
       if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`)
       if (data.snapshot) setSnapshot(data.snapshot)
       if (successMsg) toast.success(successMsg)
@@ -281,12 +292,11 @@ export function DatabaseClient({
         throw new Error('Select a backup file or a Cloud Vault archive first.')
       }
 
-      const data = (await res.json()) as {
-        error?: string
+      const data = await parseApiResponseJson<{
         report?: RestoreDryRunReport
         result?: RestoreExecutionResult
         snapshot?: DatabaseManagementSnapshot
-      }
+      }>(res)
       if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`)
 
       if (mode === 'dry-run' && data.report) {
@@ -331,7 +341,11 @@ export function DatabaseClient({
     (selectedFile && inferBackupFormatFromFilename(selectedFile.name) === 'csv') ||
     (selectedVaultPath && inferBackupFormatFromFilename(selectedVaultPath) === 'csv')
 
-  const downloadTextArtifact = (filename: string, content: string, mime = 'text/plain;charset=utf-8') => {
+  const downloadTextArtifact = (
+    filename: string,
+    content: string,
+    mime = 'text/plain;charset=utf-8',
+  ) => {
     const blob = new Blob([content], { type: mime })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -415,7 +429,11 @@ export function DatabaseClient({
     }
     const header = sqlResult.columns.map(esc).join(',')
     const rows = sqlResult.rows.map((r) => sqlResult.columns.map((c) => esc(r[c])).join(','))
-    downloadTextArtifact('query-result.csv', [header, ...rows].join('\r\n') + '\r\n', 'text/csv;charset=utf-8')
+    downloadTextArtifact(
+      'query-result.csv',
+      [header, ...rows].join('\r\n') + '\r\n',
+      'text/csv;charset=utf-8',
+    )
   }
 
   return (
@@ -541,7 +559,7 @@ export function DatabaseClient({
           <TabsTrigger value="health" className={DB_TAB_SPAN.lead}>
             <ActivityIcon aria-hidden className={DB_TAB_ICON_CLASS} />
             <span className="acn:truncate">Health &amp; Advisor</span>
-            <span className="acn:shrink-0 acn:tabular-nums acn:text-[11px] acn:opacity-75 acn:@min-[1160px]:text-xs">
+            <span className="acn:shrink-0 acn:text-[11px] acn:tabular-nums acn:opacity-75 acn:@min-[1160px]:text-xs">
               ({snapshot.tables.length})
             </span>
           </TabsTrigger>
@@ -613,7 +631,9 @@ export function DatabaseClient({
                             {tbl.estimatedLiveRows.toLocaleString()}
                           </TableCell>
                           <TableCell className="acn:text-right acn:font-mono acn:text-xs">
-                            <span className={cn(highBloat && 'acn:font-semibold acn:text-destructive')}>
+                            <span
+                              className={cn(highBloat && 'acn:font-semibold acn:text-destructive')}
+                            >
                               {tbl.deadTuples.toLocaleString()} ({tbl.bloatRatioPercent}%)
                             </span>
                           </TableCell>
@@ -841,9 +861,7 @@ export function DatabaseClient({
                       <select
                         id="export-content-mode"
                         value={exportContentMode}
-                        onChange={(e) =>
-                          setExportContentMode(e.target.value as BackupContentMode)
-                        }
+                        onChange={(e) => setExportContentMode(e.target.value as BackupContentMode)}
                         className="acn:h-9 acn:w-full acn:rounded-md acn:border acn:border-input acn:bg-background acn:px-3 acn:text-sm"
                       >
                         <option value="schema-and-data">Schema + Data (Full dump)</option>
@@ -1053,7 +1071,9 @@ export function DatabaseClient({
                                       setSelectedFile(null)
                                       setSelectedVaultPath(item.pathname)
                                       setDryRunReport(null)
-                                      toast.info(`Selected vault archive "${item.filename}" for restore.`)
+                                      toast.info(
+                                        `Selected vault archive "${item.filename}" for restore.`,
+                                      )
                                     }}
                                   >
                                     Select
@@ -1160,9 +1180,7 @@ export function DatabaseClient({
                     <select
                       id="csv-restore-strategy"
                       value={csvRestoreStrategy}
-                      onChange={(e) =>
-                        setCsvRestoreStrategy(e.target.value as CsvRestoreStrategy)
-                      }
+                      onChange={(e) => setCsvRestoreStrategy(e.target.value as CsvRestoreStrategy)}
                       className="acn:h-9 acn:w-full acn:rounded-md acn:border acn:border-input acn:bg-background acn:px-3 acn:text-sm"
                     >
                       <option value="upsert">Upsert rows (ON CONFLICT DO UPDATE)</option>
@@ -1188,7 +1206,9 @@ export function DatabaseClient({
                     checked={createSafetySnapshot}
                     onCheckedChange={(v) => setCreateSafetySnapshot(Boolean(v))}
                   />
-                  <span>Auto-create Neon snapshot before restore (when `NEON_API_KEY` is active)</span>
+                  <span>
+                    Auto-create Neon snapshot before restore (when `NEON_API_KEY` is active)
+                  </span>
                 </label>
 
                 <label className="acn:flex acn:items-center acn:gap-2 acn:text-xs acn:text-muted-foreground">
@@ -1211,7 +1231,8 @@ export function DatabaseClient({
                       <Badge>{dryRunReport.detectedFormat.toUpperCase()}</Badge>
                     ) : null}
                     <Badge variant="outline">
-                      {dryRunReport.matchedTables.length} / {dryRunReport.totalTables} tables matched
+                      {dryRunReport.matchedTables.length} / {dryRunReport.totalTables} tables
+                      matched
                     </Badge>
                     <Badge variant="outline">
                       {dryRunReport.sqlStatementCount !== undefined
@@ -1405,12 +1426,8 @@ export function DatabaseClient({
                       onChange={(e) => setSeedMode(e.target.value as SeedGenMode)}
                       className="acn:h-9 acn:w-full acn:rounded-md acn:border acn:border-input acn:bg-background acn:px-3 acn:text-sm"
                     >
-                      <option value="payload-local-api">
-                        Payload Local API TypeScript (.ts)
-                      </option>
-                      <option value="raw-sql-seed">
-                        Idempotent PostgreSQL Seed (.seed.sql)
-                      </option>
+                      <option value="payload-local-api">Payload Local API TypeScript (.ts)</option>
+                      <option value="raw-sql-seed">Idempotent PostgreSQL Seed (.seed.sql)</option>
                     </select>
                   </div>
                 </div>
@@ -1450,8 +1467,7 @@ export function DatabaseClient({
                   </div>
                 ) : null}
 
-                {seedMode === 'payload-local-api' &&
-                (snapshot.codegen?.globals.length ?? 0) > 0 ? (
+                {seedMode === 'payload-local-api' && (snapshot.codegen?.globals.length ?? 0) > 0 ? (
                   <div className="acn:space-y-1.5">
                     <Label>Globals ({seedGlobals.length || 'All globals'})</Label>
                     <div className="acn:flex acn:flex-wrap acn:gap-2">
@@ -1572,8 +1588,8 @@ export function DatabaseClient({
               <CardTitle>Safe Read-Only SQL &amp; EXPLAIN Inspector</CardTitle>
               <CardDescription>
                 Protected by 3 independent layers: single-statement AST allowlist, PostgreSQL{' '}
-                <code>BEGIN READ ONLY</code> kernel transaction + <code>statement_timeout = 8s</code>
-                , and automatic password-hash redaction.
+                <code>BEGIN READ ONLY</code> kernel transaction +{' '}
+                <code>statement_timeout = 8s</code>, and automatic password-hash redaction.
               </CardDescription>
             </CardHeader>
             <CardContent className="acn:space-y-4">
@@ -1715,9 +1731,7 @@ export function DatabaseClient({
                   <CardHeader>
                     <div className="acn:flex acn:items-center acn:justify-between acn:gap-2">
                       <CardTitle className="acn:text-base">{item.label}</CardTitle>
-                      {item.prefersUnpooled ? (
-                        <Badge variant="outline">Direct URL</Badge>
-                      ) : null}
+                      {item.prefersUnpooled ? <Badge variant="outline">Direct URL</Badge> : null}
                     </div>
                     <CardDescription>{item.description}</CardDescription>
                   </CardHeader>
@@ -2040,10 +2054,13 @@ export function DatabaseClient({
                     {/* Branches & Point-in-Time Recovery */}
                     <Card>
                       <CardHeader>
-                        <CardTitle>Zero-Copy Branches &amp; Point-in-Time Recovery (PITR)</CardTitle>
+                        <CardTitle>
+                          Zero-Copy Branches &amp; Point-in-Time Recovery (PITR)
+                        </CardTitle>
                         <CardDescription>
-                          Spin up isolated copy-on-write branches from HEAD or a historical timestamp
-                          with optional auto-expiry TTL so preview branches never accumulate cost.
+                          Spin up isolated copy-on-write branches from HEAD or a historical
+                          timestamp with optional auto-expiry TTL so preview branches never
+                          accumulate cost.
                         </CardDescription>
                       </CardHeader>
                       <CardContent className="acn:space-y-4">
@@ -2108,7 +2125,10 @@ export function DatabaseClient({
                             checked={branchNoCompute}
                             onCheckedChange={(v) => setBranchNoCompute(Boolean(v))}
                           />
-                          <span>Storage-only branch (`noCompute: true` — zero compute hours until attached)</span>
+                          <span>
+                            Storage-only branch (`noCompute: true` — zero compute hours until
+                            attached)
+                          </span>
                         </label>
 
                         <Table>
@@ -2128,7 +2148,9 @@ export function DatabaseClient({
                                   <div className="acn:flex acn:items-center acn:gap-1.5">
                                     <span className="acn:font-medium">{br.name}</span>
                                     {br.isDefault ? <Badge>Default</Badge> : null}
-                                    {br.isProtected ? <Badge variant="secondary">Protected</Badge> : null}
+                                    {br.isProtected ? (
+                                      <Badge variant="secondary">Protected</Badge>
+                                    ) : null}
                                   </div>
                                   <div className="acn:text-[11px] acn:text-muted-foreground">
                                     {br.id}
@@ -2301,7 +2323,9 @@ export function DatabaseClient({
                           <TableBody>
                             {currentProviderDesc.result.data.snapshots.map((snap) => (
                               <TableRow key={snap.id}>
-                                <TableCell className="acn:font-mono acn:text-xs">{snap.id}</TableCell>
+                                <TableCell className="acn:font-mono acn:text-xs">
+                                  {snap.id}
+                                </TableCell>
                                 <TableCell className="acn:text-xs">{snap.name}</TableCell>
                                 <TableCell className="acn:text-xs">
                                   {formatDateShort(snap.createdAt)}

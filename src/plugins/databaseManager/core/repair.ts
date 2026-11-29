@@ -9,7 +9,9 @@ import type { RepairActionKind, RepairOperationResult } from '../shared'
 import { findMissingForeignKeyIndexes } from './advisor'
 import {
   createPayloadSqlExecutor,
+  drainIdlePayloadPoolClients,
   quoteIdent,
+  terminateConflictingDatabaseBackends,
   withDirectPostgresClient,
   type DirectClientRunner,
   type SqlExecutor,
@@ -102,8 +104,10 @@ export async function runDatabaseRepairAction(
   // Maintenance commands that cannot run inside PgBouncer transaction blocks (`VACUUM`, `REINDEX CONCURRENTLY`)
   // always use the direct runner (preferring `POSTGRES_URL_NON_POOLING` or Neon's derived direct endpoint).
   if (action === 'vacuum-analyze' || action === 'reindex-public') {
+    await drainIdlePayloadPoolClients(payload)
     return directRunner(
       async (executor, { usedUnpooledConnection, transport }) => {
+        await terminateConflictingDatabaseBackends(executor)
         const publicTables = await listPublicBaseTables(executor)
         const targets = options.tableName
           ? publicTables.filter((t) => t === options.tableName)

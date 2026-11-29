@@ -10,10 +10,7 @@ import {
   saveEncryptedBackupToVault,
   type BlobVaultDriver,
 } from './core/backup'
-import {
-  generateMigrationFromDatabase,
-  generateSeedFromDatabase,
-} from './core/codegen'
+import { generateMigrationFromDatabase, generateSeedFromDatabase } from './core/codegen'
 import {
   createPayloadSqlExecutor,
   resolvePostgresUrls,
@@ -55,10 +52,7 @@ export type DatabaseEndpointsDeps = {
 }
 
 function forbiddenResponse() {
-  return Response.json(
-    { error: 'Needs the Database management permission.' },
-    { status: 403 },
-  )
+  return Response.json({ error: 'Needs the Database management permission.' }, { status: 403 })
 }
 
 function parseFormatParam(raw: string | null | undefined): BackupExportFormat {
@@ -211,9 +205,7 @@ async function parseBackupBytesFromRestoreRequest(
 /**
  * Builds the REST endpoints powering `/admin/database` (`manageDatabase` RBAC capability).
  */
-export function createDatabaseManagementEndpoints(
-  deps: DatabaseEndpointsDeps = {},
-): Endpoint[] {
+export function createDatabaseManagementEndpoints(deps: DatabaseEndpointsDeps = {}): Endpoint[] {
   const getEnv = () => deps.env ?? process.env
   const getAdapters = () => deps.adapters ?? DEFAULT_PROVIDER_ADAPTERS
 
@@ -289,9 +281,7 @@ export function createDatabaseManagementEndpoints(
             : undefined
 
           const executor =
-            deps.executor !== undefined
-              ? deps.executor
-              : createPayloadSqlExecutor(req.payload, env)
+            deps.executor !== undefined ? deps.executor : createPayloadSqlExecutor(req.payload, env)
           if (!executor) {
             return Response.json({ error: 'POSTGRES_URL is not configured.' }, { status: 400 })
           }
@@ -366,9 +356,7 @@ export function createDatabaseManagementEndpoints(
         try {
           const parsed = await parseBackupBytesFromRestoreRequest(req, deps)
           const executor =
-            deps.executor !== undefined
-              ? deps.executor
-              : createPayloadSqlExecutor(req.payload, env)
+            deps.executor !== undefined ? deps.executor : createPayloadSqlExecutor(req.payload, env)
           if (!executor) {
             return Response.json({ error: 'POSTGRES_URL is not configured.' }, { status: 400 })
           }
@@ -387,8 +375,7 @@ export function createDatabaseManagementEndpoints(
           if (parsed.confirm !== 'RESTORE') {
             return Response.json(
               {
-                error:
-                  'Restore execution requires explicit confirmation (confirm: "RESTORE").',
+                error: 'Restore execution requires explicit confirmation (confirm: "RESTORE").',
               },
               { status: 400 },
             )
@@ -524,9 +511,7 @@ export function createDatabaseManagementEndpoints(
           })
 
         const getExecutor = () =>
-          deps.executor !== undefined
-            ? deps.executor
-            : createPayloadSqlExecutor(req.payload, env)
+          deps.executor !== undefined ? deps.executor : createPayloadSqlExecutor(req.payload, env)
 
         try {
           const { diagnostics } = resolvePostgresUrls(env)
@@ -546,7 +531,8 @@ export function createDatabaseManagementEndpoints(
               label: body.label,
               format: vaultFormat,
               contentMode,
-              tables: Array.isArray(body.tables) && body.tables.length > 0 ? body.tables : undefined,
+              tables:
+                Array.isArray(body.tables) && body.tables.length > 0 ? body.tables : undefined,
               retentionCount: body.retentionCount,
               databaseName: diagnostics.database,
             })
@@ -621,7 +607,6 @@ export function createDatabaseManagementEndpoints(
               },
               queue: 'default',
               ...(waitUntilDate ? { waitUntil: waitUntilDate } : {}),
-              req,
             })
 
             await recordDatabaseAuditLog(req, {
@@ -652,7 +637,8 @@ export function createDatabaseManagementEndpoints(
             const artifact = await generateMigrationFromDatabase(executor, {
               name: body.name,
               mode: body.migrationMode ?? 'schema-baseline',
-              tables: Array.isArray(body.tables) && body.tables.length > 0 ? body.tables : undefined,
+              tables:
+                Array.isArray(body.tables) && body.tables.length > 0 ? body.tables : undefined,
               anonymizePii: Boolean(body.anonymizePii),
               redactSecrets: true,
               writeToDisk: Boolean(body.writeToDisk),
@@ -695,9 +681,7 @@ export function createDatabaseManagementEndpoints(
                   ? body.collections
                   : undefined,
               globals:
-                Array.isArray(body.globals) && body.globals.length > 0
-                  ? body.globals
-                  : undefined,
+                Array.isArray(body.globals) && body.globals.length > 0 ? body.globals : undefined,
               tables:
                 Array.isArray(body.tables) && body.tables.length > 0 ? body.tables : undefined,
               anonymizePii: body.anonymizePii !== false,
@@ -733,6 +717,7 @@ export function createDatabaseManagementEndpoints(
               explain: Boolean(body.explain),
               maxRows: body.maxRows,
               env,
+              payload: req.payload,
               executor: deps.executor,
               directRunner: deps.directRunner,
             })
@@ -950,9 +935,7 @@ export function createDatabaseManagementEndpoints(
             }
 
             if (action === 'provider-compute') {
-              if (
-                !adapter.controlCompute ||
-                !body.endpointId?.trim()) {
+              if (!adapter.controlCompute || !body.endpointId?.trim()) {
                 return Response.json(
                   { error: 'Invalid compute endpoint control parameters.' },
                   { status: 400 },

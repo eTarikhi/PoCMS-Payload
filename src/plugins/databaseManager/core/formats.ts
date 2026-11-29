@@ -57,10 +57,7 @@ export function escapePgStringLiteral(raw: string): string {
   return `'${sanitized.replace(/'/g, "''")}'`
 }
 
-export function formatPgLiteral(
-  value: unknown,
-  colMeta?: BackupColumnMeta,
-): string {
+export function formatPgLiteral(value: unknown, colMeta?: BackupColumnMeta): string {
   if (value === null || value === undefined) return 'NULL'
 
   const udt = colMeta?.udtName?.toLowerCase() ?? ''
@@ -177,7 +174,7 @@ function orderSelfReferencingRows(table: BackupTableDump): Array<Record<string, 
   let progress = true
   while (remaining.length > 0 && progress) {
     progress = false
-    for (let i = 0; i < remaining.length; ) {
+    for (let i = 0; i < remaining.length;) {
       const row = remaining[i]!
       const ready = selfFkCols.every((col) => {
         const refVal = row[col]
@@ -277,9 +274,7 @@ export function serializeArchiveToSql(
         colDefs.push(`  ${quoteIdent(col.name)} ${pgType}${defaultClause}${nullClause}`)
       }
       if (tbl.primaryKey.length > 0) {
-        colDefs.push(
-          `  PRIMARY KEY (${tbl.primaryKey.map((pk) => quoteIdent(pk)).join(', ')})`,
-        )
+        colDefs.push(`  PRIMARY KEY (${tbl.primaryKey.map((pk) => quoteIdent(pk)).join(', ')})`)
       }
       lines.push(colDefs.join(',\n'))
       lines.push(');')
@@ -288,12 +283,11 @@ export function serializeArchiveToSql(
 
     for (const tbl of orderedTables) {
       tbl.foreignKeys.forEach((fk, idx) => {
-        const cname =
-          fk.constraintName || `${tbl.name}_${fk.column}_${fk.refTable}_fk_${idx + 1}`
+        const cname = fk.constraintName || `${tbl.name}_${fk.column}_${fk.refTable}_fk_${idx + 1}`
         const onDelete =
           fk.onDelete && fk.onDelete !== 'NO ACTION' ? ` ON DELETE ${fk.onDelete}` : ''
         lines.push(
-          `DO $$ BEGIN ALTER TABLE public.${quoteIdent(tbl.name)} ADD CONSTRAINT ${quoteIdent(cname)} FOREIGN KEY (${quoteIdent(fk.column)}) REFERENCES public.${quoteIdent(fk.refTable)}(${quoteIdent(fk.refColumn)})${onDelete}; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
+          `DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint c JOIN pg_class rel ON rel.oid = c.conrelid JOIN pg_namespace nsp ON nsp.oid = rel.relnamespace WHERE nsp.nspname = 'public' AND rel.relname = ${escapePgStringLiteral(tbl.name)} AND c.conname = ${escapePgStringLiteral(cname)}) THEN ALTER TABLE public.${quoteIdent(tbl.name)} ADD CONSTRAINT ${quoteIdent(cname)} FOREIGN KEY (${quoteIdent(fk.column)}) REFERENCES public.${quoteIdent(fk.refTable)}(${quoteIdent(fk.refColumn)})${onDelete}; END IF; EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
         )
       })
     }
@@ -320,9 +314,7 @@ export function serializeArchiveToSql(
       if (tbl.rows.length === 0) continue
       const orderedRows = orderSelfReferencingRows(tbl)
       const colNames =
-        tbl.columns.length > 0
-          ? tbl.columns.map((c) => c.name)
-          : Object.keys(orderedRows[0] ?? {})
+        tbl.columns.length > 0 ? tbl.columns.map((c) => c.name) : Object.keys(orderedRows[0] ?? {})
       if (colNames.length === 0) continue
 
       const colMetaMap = new Map(tbl.columns.map((c) => [c.name, c]))
@@ -579,11 +571,26 @@ export function analyzeSqlRestoreStatements(sqlText: string): {
       continue
     }
 
-    if (/^\s*SET\s+(SESSION\s+)?session_replication_role\b/i.test(stmt)) {
+    if (
+      /^\s*SET\s+(?:(?:SESSION|LOCAL)\s+)?(?:session_replication_role|transaction_timeout)\b/i.test(
+        stmt,
+      )
+    ) {
       warnings.push(
-        'Skipped SET session_replication_role (requires PostgreSQL SUPERUSER, not permitted on Neon).',
+        'Skipped unsupported PostgreSQL session parameter (session_replication_role / transaction_timeout).',
       )
       continue
+    }
+
+    if (/^\s*ALTER\s+(?:TABLE|TYPE|SEQUENCE|SCHEMA|FUNCTION)\b[\s\S]*\bOWNER\s+TO\b/i.test(stmt)) {
+      warnings.push('Skipped ALTER ... OWNER TO statement for managed-PostgreSQL portability.')
+      continue
+    }
+
+    if (/\bCOPY\s+(?:public\.)?[A-Za-z0-9_"$-]+[\s\S]*\bFROM\s+stdin\b/i.test(stmt)) {
+      throw new Error(
+        'pg_dump COPY ... FROM stdin stream detected. Re-export with `pg_dump --inserts` (or use PoCMS SQL / JSON / NDJSON backup format) so statements can run over standard SQL sessions.',
+      )
     }
 
     const tablePatterns = [
@@ -607,7 +614,11 @@ export function analyzeSqlRestoreStatements(sqlText: string): {
         .replace(/\bCASCADE\b/gi, '')
         .replace(/\bRESTRICT\b/gi, '')
       for (const part of cleaned.split(',')) {
-        const tName = part.trim().replace(/^public\./i, '').replace(/"/g, '').trim()
+        const tName = part
+          .trim()
+          .replace(/^public\./i, '')
+          .replace(/"/g, '')
+          .trim()
         if (tName) tables.add(tName)
       }
     }
@@ -791,8 +802,7 @@ export function parseNdjsonToArchive(ndjsonText: string): LogicalBackupArchive {
 
 function escapeCsvCell(value: unknown): string {
   if (value === null || value === undefined) return ''
-  const str =
-    typeof value === 'object' ? JSON.stringify(value) : String(value)
+  const str = typeof value === 'object' ? JSON.stringify(value) : String(value)
   if (str.includes('"') || str.includes(',') || str.includes('\n') || str.includes('\r')) {
     return `"${str.replace(/"/g, '""')}"`
   }
@@ -912,10 +922,7 @@ export function parseCsvRecords(csvText: string): {
 /**
  * Coerces a CSV string cell into a typed PostgreSQL parameter value using `information_schema` column metadata.
  */
-export function coerceCsvCellValue(
-  rawCell: string,
-  colMeta: BackupColumnMeta,
-): unknown {
+export function coerceCsvCellValue(rawCell: string, colMeta: BackupColumnMeta): unknown {
   if (rawCell === '') {
     return colMeta.isNullable ? null : ''
   }
@@ -925,13 +932,15 @@ export function coerceCsvCellValue(
 
   if (udt === 'int2' || udt === 'int4' || udt === 'int8') {
     const n = Number(rawCell)
-    if (Number.isNaN(n)) throw new Error(`Invalid integer "${rawCell}" for column "${colMeta.name}".`)
+    if (Number.isNaN(n))
+      throw new Error(`Invalid integer "${rawCell}" for column "${colMeta.name}".`)
     return n
   }
 
   if (udt === 'numeric' || udt === 'float4' || udt === 'float8') {
     const n = Number(rawCell)
-    if (Number.isNaN(n)) throw new Error(`Invalid number "${rawCell}" for column "${colMeta.name}".`)
+    if (Number.isNaN(n))
+      throw new Error(`Invalid number "${rawCell}" for column "${colMeta.name}".`)
     return n
   }
 

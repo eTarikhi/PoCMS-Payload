@@ -1,7 +1,10 @@
+import type { Payload } from 'payload'
+
 import type { ReadOnlyQueryResult } from '../shared'
 
 import {
   withDirectPostgresClient,
+  withPayloadPoolSession,
   type DirectClientRunner,
   type SqlExecutor,
 } from './connection'
@@ -65,7 +68,10 @@ export function validateReadOnlySql(rawSql: string): string {
     )
   }
 
-  if (/^\s*EXPLAIN\b[^;]*\bANALYZE\b/i.test(unquoted) && FORBIDDEN_WRITE_OR_ADMIN_TOKENS.test(unquoted)) {
+  if (
+    /^\s*EXPLAIN\b[^;]*\bANALYZE\b/i.test(unquoted) &&
+    FORBIDDEN_WRITE_OR_ADMIN_TOKENS.test(unquoted)
+  ) {
     throw new Error('EXPLAIN ANALYZE on mutating queries is forbidden.')
   }
 
@@ -106,6 +112,7 @@ export async function executeReadOnlyDiagnosticQuery(
     maxRows?: number
     timeoutMs?: number
     env?: NodeJS.ProcessEnv
+    payload?: Payload | null
     executor?: SqlExecutor | null
     directRunner?: DirectClientRunner
   } = {},
@@ -160,9 +167,17 @@ export async function executeReadOnlyDiagnosticQuery(
     return runOnExecutor(options.executor)
   }
 
+  if (options.payload && !options.directRunner) {
+    const pooledSession = await withPayloadPoolSession(options.payload, runOnExecutor)
+    if (pooledSession.usedPoolSession) {
+      return pooledSession.value
+    }
+  }
+
   const runner = options.directRunner ?? withDirectPostgresClient
-  return runner(
-    async (exec) => runOnExecutor(exec),
-    { env: options.env ?? process.env, preferUnpooled: false, statementTimeoutMs: timeoutMs },
-  )
+  return runner(async (exec) => runOnExecutor(exec), {
+    env: options.env ?? process.env,
+    preferUnpooled: false,
+    statementTimeoutMs: timeoutMs,
+  })
 }
