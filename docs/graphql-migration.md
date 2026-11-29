@@ -211,8 +211,8 @@ PoCMS-Payload/
 │       └── depth.ts                                # Admin GraphQL Inspector safe depth bounds
 ├── docs/
 │   ├── graphql-migration.md                        # Canonical consolidated migration architecture, contract & risk doc (this file)
-│   ├── graphql-resource-limits-and-joins.md        # Resource-limit & join-complexity reference
-│   └── graphql/                                    # Phase-by-phase historical audit, runbook & status archive
+│   └── graphql/                                    # Phase-by-phase historical audit, runbook, resource-limit & status archive
+│       ├── graphql-resource-limits-and-joins.md
 │       ├── phase0-graphql-schema-compatibility-baseline.md
 │       ├── phase1-graphql-security-status.md
 │       ├── phase2-readiness-assessment.md
@@ -331,8 +331,7 @@ Executed against an isolated disposable PostgreSQL 18.7 database on `127.0.0.1` 
   - `vitest.neon.config.mts`, `tests/integration/{neonTarget.ts,neonTestHarness.ts,neonFailClosedSetup.ts,neonPayloadRequestContext.neon.int.spec.ts}`
   - `tests/int/graphql-{schema-contract,route-access,method-dispatch,request-body-limit,request-rate-limit,query-nesting-limit,complexity-cycle,list-limit,admin-depth,admin-depth-ui}.int.spec.ts`
   - `tests/int/{neon-adapter-config,neon-harness-guards}.int.spec.ts`
-  - `docs/graphql-resource-limits-and-joins.md`
-  - `docs/graphql/{phase0-graphql-schema-compatibility-baseline,phase1-graphql-security-status,phase2-readiness-assessment,phase2a-postgres-integration,phase2a-neon-owner-runbook}.md`
+  - `docs/graphql/{graphql-resource-limits-and-joins,phase0-graphql-schema-compatibility-baseline,phase1-graphql-security-status,phase2-readiness-assessment,phase2a-postgres-integration,phase2a-neon-owner-runbook}.md`
 - **Modified:**
   - `src/app/(payload)/api/graphql/route.ts`, `src/app/(payload)/api/graphql-playground/route.ts`
   - `src/components/admin/views/GraphQL/{index.tsx,Client.tsx,query.ts}`
@@ -400,8 +399,9 @@ Executed against an isolated disposable PostgreSQL 18.7 database on `127.0.0.1` 
 
 ## 7. Phase Archive (`docs/graphql/`)
 
-Detailed phase-by-phase baselines, security status reports, readiness audits, and database runbooks are organized under [`docs/graphql/`](./graphql/):
+Detailed phase-by-phase baselines, security status reports, resource-limit/join rules, readiness audits, and database runbooks are organized under [`docs/graphql/`](./graphql/):
 
+- [GraphQL Result Limits & Join Audit](./graphql/graphql-resource-limits-and-joins.md)
 - [Phase 0 — GraphQL Schema & Access Compatibility Baseline](./graphql/phase0-graphql-schema-compatibility-baseline.md)
 - [Phase 1 — Admin GraphQL Security & HTTP Method Status](./graphql/phase1-graphql-security-status.md)
 - [Phase 2 — Persisted GraphQL Readiness Assessment](./graphql/phase2-readiness-assessment.md)
