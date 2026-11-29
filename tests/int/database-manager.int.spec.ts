@@ -30,7 +30,17 @@ import {
   generateMigrationFromDatabase,
   generateSeedFromDatabase,
 } from '@/plugins/databaseManager/core/codegen'
-import { quoteIdent, type DirectClientRunner, type SqlExecutor } from '@/plugins/databaseManager/core/connection'
+import {
+  deriveNeonDirectUrlFromPooled,
+  normalizeDirectPostgresUrl,
+  quoteIdent,
+  resetDirectTransportPreferenceForTests,
+  withDirectPostgresClient,
+  type DirectClientConfig,
+  type DirectClientRunner,
+  type DirectConnectableClient,
+  type SqlExecutor,
+} from '@/plugins/databaseManager/core/connection'
 import {
   packBackupDocument,
   packLogicalBackup,
@@ -66,6 +76,7 @@ import { collectDatabaseManagementSnapshot } from '@/plugins/databaseManager/sna
 
 afterEach(() => {
   cleanup()
+  resetDirectTransportPreferenceForTests()
   vi.unstubAllEnvs()
 })
 
@@ -255,9 +266,10 @@ function createMockPostgresCatalog() {
         }
       }
 
-      const maxMatch = /^SELECT COALESCE\(MAX\("id"\), 0\)::bigint AS max_id FROM public\."([^"]+)"$/.exec(
-        normalized,
-      )
+      const maxMatch =
+        /^SELECT COALESCE\(MAX\("id"\), 0\)::bigint AS max_id FROM public\."([^"]+)"$/.exec(
+          normalized,
+        )
       if (maxMatch) {
         const tblRows = state.rows.get(maxMatch[1]!) ?? []
         const maxId = tblRows.reduce(
@@ -277,27 +289,113 @@ function createMockPostgresCatalog() {
 
       if (normalized.includes('FROM information_schema.tables')) {
         return {
-          rows: [...state.rows.keys()].sort().map((table_name) => ({ table_name })) as unknown as T[],
+          rows: [...state.rows.keys()]
+            .sort()
+            .map((table_name) => ({ table_name })) as unknown as T[],
         }
       }
 
       if (normalized.includes('FROM information_schema.columns')) {
         return {
           rows: [
-            { table_name: 'media', column_name: 'id', data_type: 'integer', udt_name: 'int4', is_nullable: 'NO' },
-            { table_name: 'media', column_name: 'filename', data_type: 'text', udt_name: 'text', is_nullable: 'NO' },
-            { table_name: 'articles', column_name: 'id', data_type: 'integer', udt_name: 'int4', is_nullable: 'NO' },
-            { table_name: 'articles', column_name: 'title', data_type: 'text', udt_name: 'text', is_nullable: 'NO' },
-            { table_name: 'articles', column_name: 'featured_image_id', data_type: 'integer', udt_name: 'int4', is_nullable: 'YES' },
-            { table_name: 'articles', column_name: 'parent_id', data_type: 'integer', udt_name: 'int4', is_nullable: 'YES' },
-            { table_name: 'articles', column_name: 'content', data_type: 'jsonb', udt_name: 'jsonb', is_nullable: 'YES' },
-            { table_name: 'users', column_name: 'id', data_type: 'integer', udt_name: 'int4', is_nullable: 'NO' },
-            { table_name: 'users', column_name: 'email', data_type: 'text', udt_name: 'text', is_nullable: 'NO' },
-            { table_name: 'users', column_name: 'hash', data_type: 'text', udt_name: 'text', is_nullable: 'YES' },
-            { table_name: 'users', column_name: 'salt', data_type: 'text', udt_name: 'text', is_nullable: 'YES' },
-            { table_name: 'payload_migrations', column_name: 'id', data_type: 'integer', udt_name: 'int4', is_nullable: 'NO' },
-            { table_name: 'payload_migrations', column_name: 'name', data_type: 'text', udt_name: 'text', is_nullable: 'NO' },
-            { table_name: 'payload_migrations', column_name: 'batch', data_type: 'integer', udt_name: 'int4', is_nullable: 'YES' },
+            {
+              table_name: 'media',
+              column_name: 'id',
+              data_type: 'integer',
+              udt_name: 'int4',
+              is_nullable: 'NO',
+            },
+            {
+              table_name: 'media',
+              column_name: 'filename',
+              data_type: 'text',
+              udt_name: 'text',
+              is_nullable: 'NO',
+            },
+            {
+              table_name: 'articles',
+              column_name: 'id',
+              data_type: 'integer',
+              udt_name: 'int4',
+              is_nullable: 'NO',
+            },
+            {
+              table_name: 'articles',
+              column_name: 'title',
+              data_type: 'text',
+              udt_name: 'text',
+              is_nullable: 'NO',
+            },
+            {
+              table_name: 'articles',
+              column_name: 'featured_image_id',
+              data_type: 'integer',
+              udt_name: 'int4',
+              is_nullable: 'YES',
+            },
+            {
+              table_name: 'articles',
+              column_name: 'parent_id',
+              data_type: 'integer',
+              udt_name: 'int4',
+              is_nullable: 'YES',
+            },
+            {
+              table_name: 'articles',
+              column_name: 'content',
+              data_type: 'jsonb',
+              udt_name: 'jsonb',
+              is_nullable: 'YES',
+            },
+            {
+              table_name: 'users',
+              column_name: 'id',
+              data_type: 'integer',
+              udt_name: 'int4',
+              is_nullable: 'NO',
+            },
+            {
+              table_name: 'users',
+              column_name: 'email',
+              data_type: 'text',
+              udt_name: 'text',
+              is_nullable: 'NO',
+            },
+            {
+              table_name: 'users',
+              column_name: 'hash',
+              data_type: 'text',
+              udt_name: 'text',
+              is_nullable: 'YES',
+            },
+            {
+              table_name: 'users',
+              column_name: 'salt',
+              data_type: 'text',
+              udt_name: 'text',
+              is_nullable: 'YES',
+            },
+            {
+              table_name: 'payload_migrations',
+              column_name: 'id',
+              data_type: 'integer',
+              udt_name: 'int4',
+              is_nullable: 'NO',
+            },
+            {
+              table_name: 'payload_migrations',
+              column_name: 'name',
+              data_type: 'text',
+              udt_name: 'text',
+              is_nullable: 'NO',
+            },
+            {
+              table_name: 'payload_migrations',
+              column_name: 'batch',
+              data_type: 'integer',
+              udt_name: 'int4',
+              is_nullable: 'YES',
+            },
           ] as unknown as T[],
         }
       }
@@ -333,7 +431,9 @@ function createMockPostgresCatalog() {
 
       if (normalized.startsWith('EXPLAIN ')) {
         return {
-          rows: [{ 'QUERY PLAN': 'Seq Scan on articles  (cost=0.00..12.40 rows=240 width=64)' }] as unknown as T[],
+          rows: [
+            { 'QUERY PLAN': 'Seq Scan on articles  (cost=0.00..12.40 rows=240 width=64)' },
+          ] as unknown as T[],
         }
       }
 
@@ -380,7 +480,9 @@ function createMockPostgresCatalog() {
         normalized.startsWith('SELECT COUNT(*)')
       ) {
         return {
-          rows: [{ cnt: state.rows.get('payload_locked_documents')?.length ?? 0 }] as unknown as T[],
+          rows: [
+            { cnt: state.rows.get('payload_locked_documents')?.length ?? 0 },
+          ] as unknown as T[],
         }
       }
 
@@ -459,9 +561,7 @@ describe('Database Management Plugin — Architecture, RBAC & Turbopack Isolatio
     const sanitized = await config
     expect(sanitized.admin.components?.views?.database).toBeDefined()
     expect(sanitized.admin.components?.views?.database?.path).toBe('/database')
-    expect(
-      sanitized.admin.dashboard?.widgets.some((w) => w.slug === 'database-health'),
-    ).toBe(true)
+    expect(sanitized.admin.dashboard?.widgets.some((w) => w.slug === 'database-health')).toBe(true)
 
     // Sidebar link only renders when user holds `manageDatabase`
     const { container: withoutCap } = render(
@@ -496,14 +596,15 @@ describe('Database Management Plugin — Architecture, RBAC & Turbopack Isolatio
     expect(
       extractNeonEndpointIdFromHost('ep-cool-morning-a2bc-pooler.eu-central-1.aws.neon.tech'),
     ).toBe('ep-cool-morning-a2bc')
-    expect(
-      extractNeonEndpointIdFromHost('ep-cool-morning-a2bc.eu-central-1.aws.neon.tech'),
-    ).toBe('ep-cool-morning-a2bc')
-    expect(extractSupabaseProjectRefFromHost('db.xyzprojectref.supabase.co')).toBe(
-      'xyzprojectref',
+    expect(extractNeonEndpointIdFromHost('ep-cool-morning-a2bc.eu-central-1.aws.neon.tech')).toBe(
+      'ep-cool-morning-a2bc',
     )
+    expect(extractSupabaseProjectRefFromHost('db.xyzprojectref.supabase.co')).toBe('xyzprojectref')
     expect(
-      extractSupabaseProjectRefFromHost('aws-0-eu-central-1.pooler.supabase.com', 'postgres.suparef99'),
+      extractSupabaseProjectRefFromHost(
+        'aws-0-eu-central-1.pooler.supabase.com',
+        'postgres.suparef99',
+      ),
     ).toBe('suparef99')
 
     const pooledOnly = parsePostgresDiagnostics(
@@ -562,9 +663,9 @@ describe('Phase 1 (Pilot Tier): Core PostgreSQL Monitoring, Backup, Encryption, 
     })
     expect(vacRes.ok).toBe(true)
     expect(vacRes.usedUnpooledConnection).toBe(true)
-    expect(
-      mockDb.executedSql.some((q) => q.text === 'VACUUM (ANALYZE) public."articles"'),
-    ).toBe(true)
+    expect(mockDb.executedSql.some((q) => q.text === 'VACUUM (ANALYZE) public."articles"')).toBe(
+      true,
+    )
 
     // Repair 3: Clear stale locks
     const lockRes = await runDatabaseRepairAction(fakePayload, 'clear-stale-locks', {
@@ -717,9 +818,7 @@ describe('Phase 1 (Pilot Tier): Core PostgreSQL Monitoring, Backup, Encryption, 
     expect(dryRun.encrypted).toBe(true)
     expect(dryRun.checksumVerified).toBe(true)
     expect(dryRun.insertOrder).toContain('media')
-    expect(dryRun.insertOrder.indexOf('media')).toBeLessThan(
-      dryRun.insertOrder.indexOf('articles'),
-    )
+    expect(dryRun.insertOrder.indexOf('media')).toBeLessThan(dryRun.insertOrder.indexOf('articles'))
     expect(
       mockDb.executedSql
         .slice(sqlCountBefore)
@@ -969,9 +1068,9 @@ describe('Phase 2 (Advanced Tier): Pluggable Serverless Provider Adapters & Admi
     expect(status.result.data.branches.length).toBe(2)
 
     // Guardrail: cannot delete default/protected production branch!
-    await expect(
-      neonAdapter.deleteBranch!('br-main-1', neonConn, envWithNeon),
-    ).rejects.toThrow(/default or protected/)
+    await expect(neonAdapter.deleteBranch!('br-main-1', neonConn, envWithNeon)).rejects.toThrow(
+      /default or protected/,
+    )
     expect(branchDeleteSpy).not.toHaveBeenCalled()
 
     // Non-protected branch deletes cleanly
@@ -1129,7 +1228,9 @@ describe('Database Management Plugin — Multi-Format Backup/Restore, Codegen, A
       compress: true,
       encryptionSecret: 'super-secret-backup-key-12345',
     })
-    const env = { DATABASE_BACKUP_SECRET: 'super-secret-backup-key-12345' } as unknown as NodeJS.ProcessEnv
+    const env = {
+      DATABASE_BACKUP_SECRET: 'super-secret-backup-key-12345',
+    } as unknown as NodeJS.ProcessEnv
 
     const dryRun = await dryRunLogicalRestore(mockDb.executor, packedSql.bytes, { env })
     expect(dryRun.valid).toBe(true)
@@ -1213,9 +1314,10 @@ describe('Database Management Plugin — Multi-Format Backup/Restore, Codegen, A
     expect(csvExec.detectedFormat).toBe('csv')
     expect(csvExec.restoredRows).toBe(2)
     expect(
-      mockDb.executedSql.some((q) =>
-        q.text.includes('INSERT INTO public."articles"') &&
-        q.text.includes('ON CONFLICT ("id") DO UPDATE SET'),
+      mockDb.executedSql.some(
+        (q) =>
+          q.text.includes('INSERT INTO public."articles"') &&
+          q.text.includes('ON CONFLICT ("id") DO UPDATE SET'),
       ),
     ).toBe(true)
 
@@ -1315,7 +1417,9 @@ describe('Database Management Plugin — Multi-Format Backup/Restore, Codegen, A
 
     expect(seedArtifact.language).toBe('typescript')
     expect(seedArtifact.filename).toMatch(/^\d{8}_\d{6}_portfolio_seed\.ts$/)
-    expect(seedArtifact.content).toContain('export async function seedDatabaseSnapshot(payload: Payload)')
+    expect(seedArtifact.content).toContain(
+      'export async function seedDatabaseSnapshot(payload: Payload)',
+    )
     expect(seedArtifact.content).toContain('"featuredImage": "hero-cover.webp"')
     expect(seedArtifact.content).toContain('"ogImage": "hero-cover.webp"')
     expect(seedArtifact.content).toContain('"_order": "a0"')
@@ -1335,7 +1439,8 @@ describe('Database Management Plugin — Multi-Format Backup/Restore, Codegen, A
     } as unknown as Payload
 
     const env = {
-      POSTGRES_URL: 'postgresql://user:pw@ep-cool-morning-a2bc-pooler.eu-central-1.aws.neon.tech/pocms',
+      POSTGRES_URL:
+        'postgresql://user:pw@ep-cool-morning-a2bc-pooler.eu-central-1.aws.neon.tech/pocms',
       PAYLOAD_SECRET: 'secret-1234567890',
     } as unknown as NodeJS.ProcessEnv
 
@@ -1435,5 +1540,155 @@ describe('Database Management Plugin — Multi-Format Backup/Restore, Codegen, A
     fireEvent.click(screen.getByRole('tab', { name: /SQL Inspector/i }))
     expect(screen.getByText('Safe Read-Only SQL & EXPLAIN Inspector')).toBeDefined()
   })
-})
 
+  it('prevents "timeout expired" on apply-neon-optimizations, vacuum-analyze, and reindex-public via WSS :443 fallback, Neon direct URL derivation, and REINDEX CONCURRENTLY', async () => {
+    const mockDb = createMockPostgresCatalog()
+    const fakePayload = { config: await config, db: {} } as unknown as Payload
+
+    // 1. SSL mode normalization & Neon direct URL derivation from pooled `-pooler` DSN
+    expect(
+      normalizeDirectPostgresUrl(
+        'postgresql://u:p@ep-cool-morning-a2bc.eu-central-1.aws.neon.tech/pocms?sslmode=require',
+      ),
+    ).toBe(
+      'postgresql://u:p@ep-cool-morning-a2bc.eu-central-1.aws.neon.tech/pocms?sslmode=verify-full',
+    )
+    expect(
+      deriveNeonDirectUrlFromPooled(
+        'postgresql://u:p@ep-cool-morning-a2bc-pooler.eu-central-1.aws.neon.tech/pocms?sslmode=require&pgbouncer=true',
+      ),
+    ).toBe(
+      'postgresql://u:p@ep-cool-morning-a2bc.eu-central-1.aws.neon.tech/pocms?sslmode=verify-full',
+    )
+    expect(deriveNeonDirectUrlFromPooled('postgresql://u:p@localhost:5432/pocms')).toBeNull()
+
+    // 2. Simulate local environment where TCP :5432 throws `Error('timeout expired')` (ISP/VPN/firewall)
+    //    while WebSocket `:443` (`VercelClient`) connects cleanly — even when ONLY `POSTGRES_URL` (`-pooler`) is set!
+    const tcpConfigs: DirectClientConfig[] = []
+    const wsConfigs: DirectClientConfig[] = []
+
+    const blockedTcpFactory = (cfg: DirectClientConfig): DirectConnectableClient => {
+      tcpConfigs.push(cfg)
+      return {
+        async connect() {
+          throw new Error('timeout expired')
+        },
+        async query() {
+          throw new Error('unreachable')
+        },
+        async end() {},
+      }
+    }
+
+    const workingWsFactory = (cfg: DirectClientConfig): DirectConnectableClient => {
+      wsConfigs.push(cfg)
+      return {
+        async connect() {},
+        async query<R extends Record<string, unknown> = Record<string, unknown>>(
+          text: string,
+          values?: unknown[],
+        ) {
+          return mockDb.executor.query<R>(text, values)
+        },
+        async end() {},
+      }
+    }
+
+    const pooledOnlyNeonEnv = {
+      NODE_ENV: 'test',
+      POSTGRES_URL:
+        'postgresql://u:p@ep-cool-morning-a2bc-pooler.eu-central-1.aws.neon.tech/pocms?sslmode=require',
+    } as unknown as NodeJS.ProcessEnv
+
+    const resilientRunner: DirectClientRunner = (fn, opts) =>
+      withDirectPostgresClient(fn, {
+        ...opts,
+        tcpClientFactory: blockedTcpFactory,
+        wsClientFactory: workingWsFactory,
+      })
+
+    // Action 1: Apply Neon Phase 1–3 optimizations
+    mockDb.executedSql.length = 0
+    const optRes = await runDatabaseRepairAction(fakePayload, 'apply-neon-optimizations', {
+      env: pooledOnlyNeonEnv,
+      directRunner: resilientRunner,
+    })
+    expect(optRes.ok).toBe(true)
+    expect(optRes.usedUnpooledConnection).toBe(true)
+    expect(optRes.details.transport).toBe('ws')
+    expect(wsConfigs[0]?.connectionString).toBe(
+      'postgresql://u:p@ep-cool-morning-a2bc.eu-central-1.aws.neon.tech/pocms?sslmode=verify-full',
+    )
+    expect(wsConfigs[0]?.connectionTimeoutMillis).toBe(30_000)
+    expect(wsConfigs[0]?.statement_timeout).toBe(180_000)
+
+    // Action 2: Reclaim dead tuples (VACUUM ANALYZE)
+    mockDb.executedSql.length = 0
+    const vacRes = await runDatabaseRepairAction(fakePayload, 'vacuum-analyze', {
+      env: pooledOnlyNeonEnv,
+      directRunner: resilientRunner,
+    })
+    expect(vacRes.ok).toBe(true)
+    expect(vacRes.usedUnpooledConnection).toBe(true)
+    expect(vacRes.details.transport).toBe('ws')
+    expect(mockDb.executedSql.some((q) => q.text === 'VACUUM (ANALYZE) public."articles"')).toBe(
+      true,
+    )
+
+    // Action 3: Rebuild table indexes (REINDEX) — uses `REINDEX TABLE CONCURRENTLY` when unpooled so
+    // Payload's open pooled sessions never block on `AccessExclusiveLock`
+    mockDb.executedSql.length = 0
+    const reindexRes = await runDatabaseRepairAction(fakePayload, 'reindex-public', {
+      env: pooledOnlyNeonEnv,
+      directRunner: resilientRunner,
+    })
+    expect(reindexRes.ok).toBe(true)
+    expect(reindexRes.usedUnpooledConnection).toBe(true)
+    expect(reindexRes.details.concurrent).toBe(true)
+    expect(reindexRes.details.transport).toBe('ws')
+    expect(
+      mockDb.executedSql.some((q) => q.text === 'REINDEX TABLE CONCURRENTLY public."articles"'),
+    ).toBe(true)
+
+    // 3. Stale `POSTGRES_URL_NON_POOLING` falls back to `POSTGRES_URL` cleanly, and skips `CONCURRENTLY`
+    //    when connected through `-pooler`
+    const staleUnpooledEnv = {
+      NODE_ENV: 'test',
+      POSTGRES_URL_NON_POOLING:
+        'postgresql://u:p@ep-deleted-old-endpoint.eu-central-1.aws.neon.tech/pocms',
+      POSTGRES_URL: 'postgresql://u:p@ep-active-current-pooler.eu-central-1.aws.neon.tech/pocms',
+    } as unknown as NodeJS.ProcessEnv
+
+    mockDb.executedSql.length = 0
+    const fallbackReindex = await runDatabaseRepairAction(fakePayload, 'reindex-public', {
+      env: staleUnpooledEnv,
+      directRunner: (fn, opts) =>
+        withDirectPostgresClient(fn, {
+          ...opts,
+          tcpClientFactory: blockedTcpFactory,
+          wsClientFactory: (cfg) => {
+            if (cfg.connectionString.includes('ep-deleted-old-endpoint')) {
+              return {
+                async connect() {
+                  const nx = new Error(
+                    'getaddrinfo ENOTFOUND ep-deleted-old-endpoint',
+                  ) as NodeJS.ErrnoException
+                  nx.code = 'ENOTFOUND'
+                  throw nx
+                },
+                async query() {
+                  throw new Error('unreachable')
+                },
+                async end() {},
+              }
+            }
+            return workingWsFactory(cfg)
+          },
+        }),
+    })
+    expect(fallbackReindex.ok).toBe(true)
+    expect(fallbackReindex.usedUnpooledConnection).toBe(false)
+    expect(fallbackReindex.details.concurrent).toBe(false)
+    expect(mockDb.executedSql.some((q) => q.text === 'REINDEX TABLE public."articles"')).toBe(true)
+  })
+})

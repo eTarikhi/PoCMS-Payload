@@ -64,7 +64,7 @@ export async function runDatabaseRepairAction(
 
   if (action === 'apply-neon-optimizations') {
     return directRunner(
-      async (directExec, { usedUnpooledConnection }) => {
+      async (directExec, { usedUnpooledConnection, transport }) => {
         const phase2And3 = await applyPhase2And3DatabaseOptimizations(directExec, {
           schemaName: 'public',
         })
@@ -79,6 +79,7 @@ export async function runDatabaseRepairAction(
           durationMs: Date.now() - startedAt,
           summary: `Applied Neon database optimizations (${summary.concurrent ? 'CONCURRENTLY' : 'transactional-safe'}): ${summary.createdIndexes.length} index(es) ensured, ${summary.droppedIndexes.length} legacy index(es) pruned, forms JSONB=${phase2And3.formsBlocks.formsTableExists ? 'ready' : 'n/a'}, mail_message_bodies=${phase2And3.mailBodies.sidecarEnsured ? 'ready' : 'n/a'}, seq CACHE 64=${phase2And3.sequenceCache.tunedSequences.length + phase2And3.sequenceCache.alreadyTunedSequences.length}, audit_logs=${phase2And3.auditLogsHeap.restoredFromPartitioned ? 'restored-heap' : 'heap'}.`,
           details: {
+            ...(transport ? { transport } : {}),
             fkIntegrityApplied: summary.fkIntegrityApplied,
             createdCount: summary.createdIndexes.length,
             droppedCount: summary.droppedIndexes.length,
@@ -98,11 +99,11 @@ export async function runDatabaseRepairAction(
     )
   }
 
-  // Maintenance commands that cannot run inside PgBouncer transaction blocks (`VACUUM`, `REINDEX`)
-  // always use the direct runner (preferring `POSTGRES_URL_NON_POOLING`).
+  // Maintenance commands that cannot run inside PgBouncer transaction blocks (`VACUUM`, `REINDEX CONCURRENTLY`)
+  // always use the direct runner (preferring `POSTGRES_URL_NON_POOLING` or Neon's derived direct endpoint).
   if (action === 'vacuum-analyze' || action === 'reindex-public') {
     return directRunner(
-      async (executor, { usedUnpooledConnection }) => {
+      async (executor, { usedUnpooledConnection, transport }) => {
         const publicTables = await listPublicBaseTables(executor)
         const targets = options.tableName
           ? publicTables.filter((t) => t === options.tableName)
@@ -124,22 +125,28 @@ export async function runDatabaseRepairAction(
             durationMs: Date.now() - startedAt,
             summary: `Executed VACUUM (ANALYZE) across ${targets.length} public table(s).`,
             details: {
+              ...(transport ? { transport } : {}),
               tablesProcessed: targets.length,
               targetTable: options.tableName ?? 'all',
             },
           }
         }
 
+        const reindexStmtPrefix = usedUnpooledConnection
+          ? 'REINDEX TABLE CONCURRENTLY'
+          : 'REINDEX TABLE'
         for (const tbl of targets) {
-          await executor.query(`REINDEX TABLE public.${quoteIdent(tbl)}`)
+          await executor.query(`${reindexStmtPrefix} public.${quoteIdent(tbl)}`)
         }
         return {
           action,
           ok: true,
           usedUnpooledConnection,
           durationMs: Date.now() - startedAt,
-          summary: `Rebuilt indexes across ${targets.length} public table(s).`,
+          summary: `Rebuilt indexes${usedUnpooledConnection ? ' (CONCURRENTLY)' : ''} across ${targets.length} public table(s).`,
           details: {
+            ...(transport ? { transport } : {}),
+            concurrent: usedUnpooledConnection,
             tablesProcessed: targets.length,
             targetTable: options.tableName ?? 'all',
           },
