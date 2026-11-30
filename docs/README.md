@@ -16,6 +16,7 @@ This repository is organized into a small set of topic-based guides. Use the pag
 - [Database architecture & Neon roadmap](database-architecture.md) — PostgreSQL schema audit, Neon pooling/autoscaling, and phased optimization roadmap
 - [Deployment](deployment.md) — Docker, Vercel, and production setup
 - [Development and troubleshooting](development.md) — common issues and workflows
+- [AI agents and models](ai-agents.md) — AI coding agents, workflow environments, and specialized model roles used to research, develop, and test the app
 - [Contributing](contributing.md) — contribution guidelines and support
 
 ## Root project files
