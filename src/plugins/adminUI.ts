@@ -1,12 +1,19 @@
 import type { CollectionConfig, DocumentTabCondition, Field, GlobalConfig, Plugin } from 'payload'
 
+import { hasEntityFGQLOperations } from '@/components/admin/views/FGQL/operations'
+
 const LIST_VIEW = '/components/admin/views/List#TanStackListView'
 const BOOLEAN_CELL = '/components/admin/fields/Checkbox/Cell#BooleanCell'
 const LIST_SUMMARY = '/components/admin/views/List/ListSummary#ListSummary'
 const GRAPHQL_VIEW = '/components/admin/views/GraphQL#GraphQLDocumentView'
+const FGQL_VIEW = '/components/admin/views/FGQL#FGQLDocumentView'
 
 /** Same rule as Payload's API tab (hidden by `admin.hideAPIURL`), plus GraphQL being enabled. */
-const showGraphQLTab: DocumentTabCondition = ({ collectionConfig, config, globalConfig }) => {
+export const showGraphQLTab: DocumentTabCondition = ({
+  collectionConfig,
+  config,
+  globalConfig,
+}) => {
   const entity = collectionConfig ?? globalConfig
   return (
     Boolean(entity) &&
@@ -17,11 +24,28 @@ const showGraphQLTab: DocumentTabCondition = ({ collectionConfig, config, global
 }
 
 /**
- * Adds the GraphQL document tab next to Payload's API tab (order 400), unless the collection or
- * global sets `custom: { graphqlTab: false }`.
+ * Shown alongside API (400) and GraphQL (450) when GraphQL is enabled, the API URL is visible, and
+ * the entity has at least one registered public persisted GraphQL operation (`POST /api/fgql`).
  */
-function withGraphQLTab<T extends CollectionConfig | GlobalConfig>(entity: T): T['admin'] {
-  if (entity.custom?.graphqlTab === false) return entity.admin
+export const showFGQLTab: DocumentTabCondition = (args) => {
+  const entity = args.collectionConfig ?? args.globalConfig
+  return showGraphQLTab(args) && hasEntityFGQLOperations(entity?.slug)
+}
+
+/**
+ * Adds the GraphQL (order 450) and FGQL (order 475) document tabs next to Payload's API tab
+ * (order 400), unless the collection or global opts out via `custom.graphqlTab === false` or
+ * `custom.fgqlTab === false` (or has no persisted FGQL operations).
+ */
+function withDocumentInspectorTabs<T extends CollectionConfig | GlobalConfig>(
+  entity: T,
+): T['admin'] {
+  const includeGraphQL = entity.custom?.graphqlTab !== false
+  const includeFGQL =
+    includeGraphQL && entity.custom?.fgqlTab !== false && hasEntityFGQLOperations(entity.slug)
+
+  if (!includeGraphQL && !includeFGQL) return entity.admin
+
   const components = entity.admin?.components
   return {
     ...entity.admin,
@@ -31,11 +55,34 @@ function withGraphQLTab<T extends CollectionConfig | GlobalConfig>(entity: T): T
         ...components?.views,
         edit: {
           ...components?.views?.edit,
-          graphql: {
-            Component: GRAPHQL_VIEW,
-            path: '/graphql',
-            tab: { condition: showGraphQLTab, href: '/graphql', label: 'GraphQL', order: 450 },
-          },
+          ...(includeGraphQL
+            ? {
+                graphql: {
+                  Component: GRAPHQL_VIEW,
+                  path: '/graphql',
+                  tab: {
+                    condition: showGraphQLTab,
+                    href: '/graphql',
+                    label: 'GraphQL',
+                    order: 450,
+                  },
+                },
+              }
+            : {}),
+          ...(includeFGQL
+            ? {
+                fgql: {
+                  Component: FGQL_VIEW,
+                  path: '/fgql',
+                  tab: {
+                    condition: showFGQLTab,
+                    href: '/fgql',
+                    label: 'FGQL',
+                    order: 475,
+                  },
+                },
+              }
+            : {}),
         },
       },
     },
@@ -87,16 +134,22 @@ const withListSummary = (collection: CollectionConfig): CollectionConfig['admin'
 
 /**
  * Admin UI conventions applied to every collection and global (ADR 0007), so new ones get them
- * without extra config: the TanStack list view, boolean cells, the list summary and the GraphQL
- * document tab. Opt out with `custom: { tanstackList: false }`, `custom: { listSummary: false }` or
- * `custom: { graphqlTab: false }`.
+ * without extra config: the TanStack list view, boolean cells, the list summary, and the GraphQL
+ * + FGQL document tabs. Opt out with `custom: { tanstackList: false }`, `custom: { listSummary: false }`,
+ * `custom: { graphqlTab: false }`, or `custom: { fgqlTab: false }`.
  */
 export const adminUIPlugin = (): Plugin => (config) => ({
   ...config,
-  globals: (config.globals ?? []).map((global) => ({ ...global, admin: withGraphQLTab(global) })),
+  globals: (config.globals ?? []).map((global) => ({
+    ...global,
+    admin: withDocumentInspectorTabs(global),
+  })),
   collections: (config.collections ?? []).map((collection) => {
     if (collection.slug.startsWith('payload-')) return collection
-    const withTab: CollectionConfig = { ...collection, admin: withGraphQLTab(collection) }
+    const withTab: CollectionConfig = {
+      ...collection,
+      admin: withDocumentInspectorTabs(collection),
+    }
     const next: CollectionConfig = {
       ...withTab,
       fields: withBooleanCells(collection.fields),
