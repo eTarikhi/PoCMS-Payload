@@ -1,3 +1,18 @@
+/**
+ * Root Next.js App Router layout for the `(frontend)` route group.
+ *
+ * Payload 3 co-locates the public website (`src/app/(frontend)/*`) and the Payload Admin/API routes
+ * (`src/app/(payload)/*`) inside one Next.js application, each with its own root `<html>`/`<body>`
+ * layout so public Bootstrap/Open Sans styles never leak into `@payloadcms/next/css` and vice versa.
+ *
+ * Caching & static generation contract:
+ * - Reads `site-settings` and `custom-code` Globals strictly via `getCachedSiteChrome()` (`unstable_cache`)
+ *   without calling `headers()`, `cookies()`, or `payload.auth()`, keeping public routes eligible for
+ *   Next.js static prerendering and tag-based `revalidateTag()` invalidation.
+ *
+ * @see https://payloadcms.com/docs/getting-started/installation
+ */
+
 import type { Metadata, Viewport } from 'next'
 import { Open_Sans } from 'next/font/google'
 import { preload } from 'react-dom'

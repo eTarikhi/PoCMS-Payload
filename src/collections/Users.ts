@@ -1,3 +1,17 @@
+/**
+ * `Users` authentication collection (`slug: 'users'`, registered at `admin.user` in `payload.config.ts`).
+ *
+ * Combines Payload's built-in email/password authentication (`lockTime`, `maxLoginAttempts`) with:
+ * - `resilientJwtStrategy`: custom JWT cookie verification tolerating duplicate `payload-token` cookies
+ *   and brief read-replica session lag immediately after login.
+ * - Role-based access control (`roles` relationship + virtual `permissions` field computed in `afterRead`
+ *   via `computePermissions`), where `access.admin` requires at least one assigned role (`hasAnyRole`).
+ * - Last-administrator safety hooks (`keepAnAdministrator`, `keepAnAdministratorOnDelete`) so the CMS
+ *   can never be locked out without a full-access Administrator account.
+ *
+ * @see https://payloadcms.com/docs/authentication/overview
+ */
+
 import type { CollectionConfig } from 'payload'
 
 import { hasAnyRole, isAdmin } from '../access/permissions'

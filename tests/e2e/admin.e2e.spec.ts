@@ -1,3 +1,14 @@
+/**
+ * End-to-end Playwright suite for the Payload Admin Panel (`/admin`).
+ *
+ * Seeds an Administrator account via Payload's Local API (`seedTestUser`), signs in once through
+ * `/admin/login` in a serial browser context, and verifies:
+ * - RBAC-governed sidebar groups (`Content`, `Site settings`, `Admin`) and operational tool links,
+ * - Collection & Global editor views (`Articles`, `Projects` Content/SEO tabs, `Forms`, `Redirects`, `Header`, `Codes`),
+ * - Custom operational views (`/admin/inbox`, `/admin/database` including multi-breakpoint tab geometry,
+ *   and `Users` / `Roles` RBAC views).
+ */
+
 import { expect, type BrowserContext, type Page, test } from '@playwright/test'
 
 import { login } from '../helpers/login'
@@ -114,7 +125,9 @@ test.describe('PoCMS Admin Panel (RBAC, Content, SEO Tabs, Forms, Globals, Inbox
         // Read all bounding rects atomically in the same layout frame (avoid inner named functions for esbuild __name)
         const geometry = await page.getByTestId('database-view').evaluate((root) => {
           const listEl = root.querySelector<HTMLElement>('[role="tablist"]')
-          const tabEls = Array.from(root.querySelectorAll<HTMLElement>('[role="tablist"] [role="tab"]'))
+          const tabEls = Array.from(
+            root.querySelectorAll<HTMLElement>('[role="tablist"] [role="tab"]'),
+          )
           const panelEl = root.querySelector<HTMLElement>('[data-slot="tabs-content"]')
           if (!listEl || !panelEl || tabEls.length !== 7) return null
           const lr = listEl.getBoundingClientRect()

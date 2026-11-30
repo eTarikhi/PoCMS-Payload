@@ -1,3 +1,14 @@
+/**
+ * Baseline Payload Local API smoke test (`getPayload` + `payload.find({ collection: 'users' })`).
+ *
+ * Adapted from Payload's starter template so `pnpm test:int` can run cleanly in environments without
+ * a live PostgreSQL instance: `canReachPostgres()` probes `POSTGRES_URL` first and calls `ctx.skip()`
+ * when unreachable, whereas dedicated fail-closed database suites (`pnpm test:int:postgres` and
+ * `pnpm test:int:neon`) enforce live database execution.
+ *
+ * @see https://payloadcms.com/docs/local-api/overview
+ */
+
 import pg from 'pg'
 import { getPayload, type Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'

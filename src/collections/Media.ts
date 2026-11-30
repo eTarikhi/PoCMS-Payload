@@ -1,3 +1,20 @@
+/**
+ * `Media` upload collection (`slug: 'media'`).
+ *
+ * Configures Payload's upload pipeline (`sharp` focal-point cropping, WebP conversion, responsive
+ * `imageSizes`, hierarchical `folders: true`, soft-delete `trash: true`, and query presets) alongside
+ * automatic LQIP base64 `blurDataURL` generation (`mediaBlurBeforeChange` / `mediaBlurAfterChange`) and
+ * frontend cache invalidation hooks.
+ *
+ * Storage & delivery contract:
+ * - Binary files are served via Payload's REST upload route (`/api/media/file/:filename`) or `@payloadcms/storage-vercel-blob`
+ *   when `BLOB_READ_WRITE_TOKEN` is set (with `alwaysInsertFields: true` keeping schemas identical across environments).
+ * - When public GraphQL queries populate `Media` relations, `filename` must remain readable alongside `url`/`sizes`
+ *   because Payload's built-in `afterRead` upload hook derives `url` and `sizes.<name>.url` from `filename`.
+ *
+ * @see https://payloadcms.com/docs/upload/overview
+ */
+
 import type { CollectionConfig } from 'payload'
 
 import { contentAccess, hiddenWithout } from '@/access/roles'
@@ -144,9 +161,7 @@ export const Media: CollectionConfig = {
           }
         | undefined
       return (
-        sizes?.thumbnail?.url ||
-        sizes?.card?.url ||
-        (typeof doc.url === 'string' ? doc.url : null)
+        sizes?.thumbnail?.url || sizes?.card?.url || (typeof doc.url === 'string' ? doc.url : null)
       )
     },
   },

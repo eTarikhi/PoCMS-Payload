@@ -1,3 +1,16 @@
+/**
+ * Public portfolio home page (`/`) inside the `(frontend)` route group.
+ *
+ * Renders the single-page portfolio sections (`Hero`, `About`, `Services`, `Skills`, `Certificates`,
+ * `Projects`, `Articles`) and `Schema.org/Person` JSON-LD from cached Payload Globals and Collections
+ * (`getCachedPortfolioContent()`).
+ *
+ * Static-rendering invariant:
+ * - Never read request-scoped Next.js APIs (`headers()`, `cookies()`, `draftMode()`) or `payload.auth()`
+ *   here so `/` remains statically prerenderable; CMS edits refresh this page via `afterChange` /
+ *   `afterDelete` cache-tag hooks (`src/app/(frontend)/lib/hooks.ts`).
+ */
+
 import { Hero } from '@/app/(frontend)/components/layout/Hero'
 import { SiteChrome } from '@/app/(frontend)/components/layout/SiteChrome'
 import { AboutSection } from '@/app/(frontend)/components/sections/AboutSection'

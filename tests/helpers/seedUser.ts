@@ -1,3 +1,13 @@
+/**
+ * Playwright E2E user-provisioning helper powered by Payload's Local API (`getPayload`).
+ *
+ * Upserts a deterministic `testUser` assigned to a full-access `Administrator` role (`roles.fullAccess: true`)
+ * using `overrideAccess: true` and `context: { skipAuditLog: true }`, and cleans up the test account
+ * after the suite finishes whenever at least one other Administrator exists (respecting `keepAnAdministratorOnDelete`).
+ *
+ * @see https://payloadcms.com/docs/local-api/overview
+ */
+
 import type { Payload } from 'payload'
 
 export const testUser = {

@@ -1,3 +1,22 @@
+/**
+ * Authenticated Admin GraphQL HTTP endpoint (`POST /api/graphql`).
+ *
+ * Extends Payload's `GRAPHQL_POST(config)` and `REST_OPTIONS(config)` route handlers (`@payloadcms/next/routes`)
+ * with layered defense-in-depth middleware ordered from cheapest to most expensive:
+ * 1. `withPayloadAdminPanelAuthorization` — verifies a signed-in user passing `Users.access.admin` (`401`/`403`)
+ *    and sets `Cache-Control: no-store` before reading the request body.
+ * 2. `withGraphQLRequestRateLimit` — enforces per-principal token-bucket rate limits (`429` + `Retry-After`).
+ * 3. `withGraphQLRequestBodyLimit` — enforces the 1 MiB streaming byte ceiling (`413`) and 15s body-read deadline (`408`).
+ * 4. `withGraphQLQueryNestingLimit` — rejects pathologically nested `{ ... }` documents pre-parse (`400`).
+ * 5. `withStructuredGraphQLErrorFallback(GRAPHQL_POST(config))` — delegates to Payload's GraphQL schema/validation
+ *    pipeline while guaranteeing non-empty JSON error envelopes on `405`/`415`/`5xx` responses (preserving `406`).
+ *
+ * Public anonymous frontend reads do **not** hit this route; they use the fixed persisted-query surface
+ * at `POST /api/fgql` (`src/app/(payload)/api/fgql/route.ts`).
+ *
+ * @see https://payloadcms.com/docs/graphql/overview
+ */
+
 import { withGraphQLQueryNestingLimit } from '@/auth/graphqlQueryNestingLimit'
 import { withGraphQLRequestBodyLimit } from '@/auth/graphqlRequestBodyLimit'
 import { createGraphQLRequestRateLimiter } from '@/auth/graphqlRequestRateLimit'

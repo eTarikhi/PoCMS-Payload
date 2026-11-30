@@ -1,3 +1,21 @@
+/**
+ * Payload GraphQL Playground route (`GET /api/graphql-playground`).
+ *
+ * Wraps Payload's built-in `GRAPHQL_PLAYGROUND_GET(config)` handler (`@payloadcms/next/routes`) with:
+ * 1. **Admin Panel authorization (`withPayloadAdminPanelAuthorization`)**: restricts Playground access
+ *    to authenticated users accepted by `Users.access.admin` and attaches `Cache-Control: no-store`.
+ *    (In `production`, `graphQL.disablePlaygroundInProduction: true` in `payload.config.ts` also disables it.)
+ * 2. **HTML bootstrap & deep-link enhancement (`enhancePlaygroundHtmlResponse`)**: pre-populates query tabs
+ *    from `?query=...&variables=...` links opened in the Admin **GraphQL** / **FGQL** document tabs and
+ *    repairs stale `graphql-playground` `localStorage` workspace endpoints/credentials in the browser.
+ *
+ * Security & dispatch invariant:
+ * - Export **only** `GET` from this route module (`tests/int/graphql-method-dispatch.int.spec.ts` enforces
+ *   `['GET']` so `POST` requests cannot execute GraphQL operations through the Playground URL).
+ *
+ * @see https://payloadcms.com/docs/graphql/overview
+ */
+
 import { withPayloadAdminPanelAuthorization } from '@/auth/requireAdminPanelAuthorization'
 
 import config from '@payload-config'

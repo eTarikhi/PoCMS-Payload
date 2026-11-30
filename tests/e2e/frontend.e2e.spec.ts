@@ -1,3 +1,15 @@
+/**
+ * End-to-end Playwright & WCAG 2.0/2.1 Level A/AA accessibility suite (`@axe-core/playwright`)
+ * for the public `(frontend)` portfolio and syndication routes.
+ *
+ * Verifies:
+ * - `/` home page rendering, landmarks, `application/ld+json` structured data, and axe-core contrast/a11y rules,
+ * - `/articles` and `/projects` archive hubs, layout switchers, and detail page navigation,
+ * - `/contact` CMS Form Builder rendering, anonymous REST RBAC (`form-submissions` read denial and
+ *   `forms.emails` redaction), and live `POST /api/form-submissions` submission,
+ * - Machine-readable `/feed.xml`, `/sitemap.xml`, and `/robots.txt` endpoints.
+ */
+
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
 
@@ -16,9 +28,7 @@ async function expectNoSevereAccessibilityViolations(
 
   const results = await builder.analyze()
 
-  const severe = results.violations.filter(
-    (v) => v.impact === 'critical' || v.impact === 'serious',
-  )
+  const severe = results.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')
 
   expect(
     severe.map((v) => ({
@@ -219,8 +229,7 @@ test.describe('Public Portfolio Frontend & Syndication Routes', () => {
 
       const [submitResponse] = await Promise.all([
         page.waitForResponse(
-          (res) =>
-            res.url().includes('/api/form-submissions') && res.request().method() === 'POST',
+          (res) => res.url().includes('/api/form-submissions') && res.request().method() === 'POST',
           { timeout: 60_000 },
         ),
         formLocator.locator('button[type="submit"]').click(),

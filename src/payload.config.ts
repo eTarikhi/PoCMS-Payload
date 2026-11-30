@@ -1,3 +1,23 @@
+/**
+ * Root Payload CMS configuration (`@payload-config` -> `src/payload.config.ts`).
+ *
+ * Central source of truth passed to `buildConfig(...)` for the Admin Panel, Local API (`getPayload`),
+ * REST API, GraphQL schema, Drizzle PostgreSQL adapter (`@payloadcms/db-vercel-postgres`), background
+ * `jobs`, email (`@payloadcms/email-resend`), and optional Vercel Blob storage.
+ *
+ * Key ordering & operational invariants:
+ * - **Component paths & `importMap`**: Custom Admin components are referenced relative to `admin.importMap.baseDir`
+ *   (`src`). Run `pnpm generate:all` (or `pnpm generate:importmap`) after adding or renaming any component path.
+ * - **Plugin order**: `adminUIPlugin()` must remain **last** in `plugins` so it sees every collection, global,
+ *   and field added by upstream plugins (`seo`, `redirects`, `form-builder`, `mailInbox`, `auditLog`, `databaseManager`).
+ * - **Test-mode schema safety**: `db.push` is disabled automatically when `NODE_ENV === 'test'` unless
+ *   `PAYLOAD_DB_PUSH === 'true'` is explicitly set by a verified disposable-database test harness.
+ * - **Deterministic codegen**: `typescript.autoGenerate` is `false`; generated artifacts (`payload-types.ts`,
+ *   `payload-generated-schema.ts`, `schema.graphql`, `importMap.js`, `nav-icons.css`) are produced via `pnpm generate:all`.
+ *
+ * @see https://payloadcms.com/docs/configuration/overview
+ */
+
 import { vercelPostgresAdapter } from '@payloadcms/db-vercel-postgres'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
@@ -18,10 +38,7 @@ import { ensureOrderable } from './access/orderable'
 import { createGraphQLListLimitRule } from './auth/graphqlListLimit'
 import { governedEntities } from './access/permissions'
 import { ensureRoles } from './access/roles'
-import {
-  resolvePostgresPoolOptions,
-  resolveReadReplicaUrls,
-} from './lib/postgresAdapterConfig'
+import { resolvePostgresPoolOptions, resolveReadReplicaUrls } from './lib/postgresAdapterConfig'
 import { phase1BeforeSchemaInit } from './lib/postgresSchemaHooks'
 import { ensureDefaultForms } from './seed/ensureForms'
 import { AuditLogs } from './collections/AuditLogs'
@@ -66,10 +83,7 @@ import {
   FORMS_COLLECTION,
   portfolioFormBuilderPlugin,
 } from './plugins/formBuilder'
-import {
-  MAIL_ATTACHMENTS_COLLECTION,
-  mailInboxPlugin,
-} from './plugins/mailInbox'
+import { MAIL_ATTACHMENTS_COLLECTION, mailInboxPlugin } from './plugins/mailInbox'
 import {
   portfolioRedirectsPlugin,
   portfolioSeoPlugin,

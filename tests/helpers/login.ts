@@ -1,3 +1,10 @@
+/**
+ * Playwright E2E authentication helper for signing into Payload's Admin Panel (`/admin/login`).
+ *
+ * Targets Payload's native `#field-email` and `#field-password` inputs and waits until navigation
+ * settles inside `/admin` with the governed sidebar (`#nav-articles`) rendered.
+ */
+
 import type { Page } from '@playwright/test'
 import { expect } from '@playwright/test'
 
