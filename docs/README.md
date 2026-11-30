@@ -17,6 +17,7 @@ This repository is organized into a small set of topic-based guides. Use the pag
 - [Deployment](deployment.md) — Docker, Vercel, and production setup
 - [Development and troubleshooting](development.md) — common issues and workflows
 - [AI agents and models](ai-agents.md) — AI coding agents, workflow environments, and specialized model roles used to research, develop, and test the app
+- [Session file changes & code reference](changes.md) — catalog of all 377 source and test files documented in this session with human-friendly explanations
 - [Contributing](contributing.md) — contribution guidelines and support
 
 ## Root project files
