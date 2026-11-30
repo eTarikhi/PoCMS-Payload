@@ -339,4 +339,58 @@ describe('authenticated GraphQL request body limit', () => {
     expect(request.body?.locked).toBe(false)
     expect(handler).not.toHaveBeenCalled()
   })
+
+  it('reconstructs a plain Request without triggering private-member #state errors on Proxy-wrapped NextRequest instances', async () => {
+    const NativeRequest = globalThis.Request
+    class StrictPrivateBrandRequest extends NativeRequest {
+      #state = { brand: true }
+
+      constructor(input: RequestInfo | URL, init?: RequestInit) {
+        if (typeof input === 'object' && input !== null && !(input instanceof URL)) {
+          // Simulate Node.js 24+ Undici Request constructor reading `input.#state`
+          void (input as StrictPrivateBrandRequest).#state
+        }
+        super(input, init)
+      }
+    }
+
+    vi.stubGlobal('Request', StrictPrivateBrandRequest)
+    try {
+      const underlying = new StrictPrivateBrandRequest('https://cms.example.test/api/graphql', {
+        body: JSON.stringify({ query: 'query { __typename }' }),
+        headers: {
+          Cookie: 'payload-token=session-123',
+          'Content-Type': 'application/json',
+        },
+        method: 'POST',
+      })
+      // Simulate Next.js App Router `new Proxy(req, nextRequestHandlers)`
+      const proxiedNextRequest = new Proxy(underlying, {
+        get(target, prop) {
+          const value = Reflect.get(target, prop, target)
+          return typeof value === 'function' ? value.bind(target) : value
+        },
+      })
+
+      // Confirm that `new Request(proxiedNextRequest, ...)` would throw the exact `#state` TypeError
+      expect(
+        () => new StrictPrivateBrandRequest(proxiedNextRequest, { body: new Uint8Array(0) }),
+      ).toThrow(/Cannot read private member #state/)
+
+      const limitedHandler = withGraphQLRequestBodyLimit(configWithoutCors, async (forwarded) => {
+        expect(forwarded.url).toBe('https://cms.example.test/api/graphql')
+        expect(forwarded.method).toBe('POST')
+        expect(forwarded.headers.get('cookie')).toBe('payload-token=session-123')
+        return Response.json({ echoed: await forwarded.json() })
+      })
+
+      const response = await limitedHandler(proxiedNextRequest)
+      expect(response.status).toBe(200)
+      expect(await response.json()).toEqual({
+        echoed: { query: 'query { __typename }' },
+      })
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
 })

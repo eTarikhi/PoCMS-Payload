@@ -274,6 +274,23 @@ describe('Admin-authorized Payload GraphQL routes', () => {
     expect(await res406.text()).toBe('')
   })
 
+  it('catches uncaught downstream exceptions inside withAdminPanelAuthorization and returns JSON 500 instead of crashing Next.js with an empty body', async () => {
+    authMock.mockResolvedValue({ user: editor })
+    graphqlHandlerMock.mockRejectedValueOnce(new Error('Unexpected downstream failure'))
+
+    const response = await POST(makePostRequest())
+    expect(response.status).toBe(500)
+    expect(response.headers.get('cache-control')).toBe('no-store')
+    expect(await response.json()).toEqual({
+      errors: [
+        {
+          extensions: { statusCode: 500 },
+          message: 'Something went wrong while executing the GraphQL request.',
+        },
+      ],
+    })
+  })
+
   it('uses the same Admin policy to protect the development GraphQL Playground', async () => {
     const request = new Request('https://cms.example.test/api/graphql-playground')
     const denied = await playgroundGET(request)

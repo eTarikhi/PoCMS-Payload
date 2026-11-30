@@ -18,6 +18,14 @@ const EMPTY_BODY_GRAPHQL_MESSAGES: Record<number, string> = {
   500: 'Something went wrong while executing the GraphQL request.',
 }
 
+const clonePlainHeaders = (source: Headers): Headers => {
+  const headers = new Headers()
+  source.forEach((value, key) => {
+    headers.append(key, value)
+  })
+  return headers
+}
+
 const withStructuredGraphQLErrorFallback = (
   handler: (request: Request) => Promise<Response>,
 ): ((request: Request) => Promise<Response>) => {
@@ -30,7 +38,7 @@ const withStructuredGraphQLErrorFallback = (
       if (response.status >= 400 && response.status !== 406) {
         const clonedText = await response.clone().text()
         if (clonedText.length === 0) {
-          const headers = new Headers(response.headers)
+          const headers = clonePlainHeaders(response.headers)
           headers.set('Content-Type', 'application/json; charset=utf-8')
           const message =
             EMPTY_BODY_GRAPHQL_MESSAGES[response.status] ??
@@ -85,7 +93,7 @@ export const POST = withPayloadAdminPanelAuthorization(
 )
 
 const addNoStoreHeader = (response: Response): Response => {
-  const headers = new Headers(response.headers)
+  const headers = clonePlainHeaders(response.headers)
   headers.set('Cache-Control', 'no-store')
 
   return new Response(response.body, {

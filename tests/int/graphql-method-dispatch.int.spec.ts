@@ -198,7 +198,7 @@ describe('Next.js App Route dispatch for the Admin-gated GraphQL route', () => {
     expect(graphqlHandlerMock).not.toHaveBeenCalled()
   })
 
-  it('still runs the Admin gate for POST through the same dispatch path', async () => {
+  it('still runs the Admin gate for POST through the same dispatch path, including with a JSON request body', async () => {
     const denied = await dispatch(graphql, 'POST')
 
     expect(denied.status).toBe(401)
@@ -206,7 +206,30 @@ describe('Next.js App Route dispatch for the Admin-gated GraphQL route', () => {
     expect(graphqlHandlerMock).not.toHaveBeenCalled()
 
     authMock.mockResolvedValue({ user: editor })
-    const allowed = await dispatch(graphql, 'POST')
+    const routeModule = await mountRouteModule(graphql)
+    const url = `${ORIGIN}${graphql.path}`
+    const postWithBody = new NextRequest(url, {
+      body: JSON.stringify({ query: 'query { __typename }' }),
+      headers: {
+        Cookie: 'payload-token=session',
+        'Content-Type': 'application/json',
+      },
+      method: 'POST',
+    })
+    addRequestMeta(postWithBody, 'initURL', url)
+    const allowed = await routeModule.handle(postWithBody, {
+      onClose: (): void => {},
+      previewProps: {},
+      renderOpts: {
+        experimental: {},
+        onInstrumentationRequestError: (): void => {},
+        params: {},
+        routeModule,
+        supportsDynamicResponse: true,
+      },
+      sharedContext: { buildId: 'graphql-method-dispatch-test', deploymentId: 'test' },
+      waitUntil: (): void => {},
+    } as unknown as AppRouteRouteHandlerContext)
 
     expect(allowed.status).toBe(200)
     expect(allowed.headers.get('cache-control')).toBe('no-store')

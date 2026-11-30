@@ -205,6 +205,41 @@ const bodyLimitErrorResponse = async (
   return Response.json({ error: message }, { headers, status })
 }
 
+const cloneRequestHeaders = (source: Headers): Headers => {
+  const headers = new Headers()
+  source.forEach((value, key) => {
+    headers.append(key, value)
+  })
+  return headers
+}
+
+const cloneAbortSignal = (source: AbortSignal): AbortSignal => {
+  if (source.aborted) {
+    return AbortSignal.abort(source.reason)
+  }
+  const controller = new AbortController()
+  source.addEventListener(
+    'abort',
+    () => {
+      controller.abort(source.reason)
+    },
+    { once: true },
+  )
+  return controller.signal
+}
+
+const rebuildBoundedRequest = (request: Request, bodyBytes: Uint8Array | null): Request => {
+  const method = request.method
+  const canHaveBody = method !== 'GET' && method !== 'HEAD'
+  const init: RequestInit = {
+    headers: cloneRequestHeaders(request.headers),
+    method,
+    signal: cloneAbortSignal(request.signal),
+    ...(canHaveBody && bodyBytes !== null ? { body: new Uint8Array(bodyBytes) } : {}),
+  }
+  return new Request(request.url, init)
+}
+
 /**
  * Enforce an actual-byte limit and absolute upload deadline before replaying the bounded body for
  * Payload's existing request-clone and GraphQL JSON parsing flow.
@@ -263,10 +298,10 @@ export function withGraphQLRequestBodyLimit(
       )
     }
 
-    if (result.body === null) return handler(request)
-
-    // `request.body` has been consumed by the bounded reader. Supplying a replacement body lets
-    // Request copy the URL, method, headers, and signal without teeing or losing the original bytes.
-    return handler(new Request(request, { body: result.body }))
+    // Reconstruct a plain WHATWG Request from explicit `(url, init)` primitives instead of
+    // `new Request(request, ...)` so Next.js App Router Proxy-wrapped `NextRequest` instances on
+    // Node.js 24+ (where Undici's `Request` checks the `#state` private brand on `input`) never
+    // throw `TypeError: Cannot read private member #state from an object whose class did not declare it`.
+    return handler(rebuildBoundedRequest(request, result.body))
   }
 }

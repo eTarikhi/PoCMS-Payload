@@ -188,6 +188,23 @@ export async function handlePersistedGraphQLHttpRequest(
   const targetUrl = new URL(parsedUrl.origin)
   targetUrl.pathname = resolveConfiguredGraphQLPathname(config)
 
+  let signal: AbortSignal | undefined
+  if (request.signal) {
+    if (request.signal.aborted) {
+      signal = AbortSignal.abort(request.signal.reason)
+    } else {
+      const controller = new AbortController()
+      request.signal.addEventListener(
+        'abort',
+        () => {
+          controller.abort(request.signal.reason)
+        },
+        { once: true },
+      )
+      signal = controller.signal
+    }
+  }
+
   const syntheticGraphQLRequest = new Request(targetUrl.toString(), {
     method: 'POST',
     headers: buildAnonymousGraphQLHeaders(request.headers),
@@ -196,7 +213,7 @@ export async function handlePersistedGraphQLHttpRequest(
       operationName: validation.entry.operationName,
       ...(validation.variables ? { variables: validation.variables } : {}),
     }),
-    signal: request.signal,
+    signal,
   })
 
   const handler = options.graphQLPostHandler ?? getGraphQLPostHandler(resolvedConfigSource)

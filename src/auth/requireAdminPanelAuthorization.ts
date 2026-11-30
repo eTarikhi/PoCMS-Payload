@@ -9,9 +9,17 @@ type AdminAuthorizationOptions = { passAuthenticatedUser?: boolean }
 const authorizationError = (status: 401 | 403 | 503, message: string): Response =>
   Response.json({ error: message }, { status, headers: { 'Cache-Control': 'no-store' } })
 
+const clonePlainHeaders = (source: Headers): Headers => {
+  const headers = new Headers()
+  source.forEach((value, key) => {
+    headers.append(key, value)
+  })
+  return headers
+}
+
 /** Prevent role-scoped GraphQL and Admin UI responses from being reused by HTTP caches. */
 const withoutCaching = (response: Response): Response => {
-  const headers = new Headers(response.headers)
+  const headers = clonePlainHeaders(response.headers)
   headers.set('Cache-Control', 'no-store')
 
   return new Response(response.body, {
@@ -49,9 +57,29 @@ export function withAdminPanelAuthorization(
       return authorizationError(403, 'Admin access required.')
     }
 
-    return withoutCaching(
-      await (options.passAuthenticatedUser ? handler(request, user) : handler(request)),
-    )
+    try {
+      return withoutCaching(
+        await (options.passAuthenticatedUser ? handler(request, user) : handler(request)),
+      )
+    } catch (error) {
+      return Response.json(
+        {
+          errors: [
+            {
+              extensions: { statusCode: 500 },
+              message:
+                process.env.NODE_ENV === 'development' && error instanceof Error
+                  ? error.message
+                  : 'Something went wrong while executing the GraphQL request.',
+            },
+          ],
+        },
+        {
+          headers: { 'Cache-Control': 'no-store' },
+          status: 500,
+        },
+      )
+    }
   }
 }
 
