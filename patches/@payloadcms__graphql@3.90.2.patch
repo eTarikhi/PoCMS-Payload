@@ -269,7 +269,7 @@ index 201d658165aaad26237890a823fe97dac2dae6f0..5c80c0823fd176169db7cca0a5133baf
              this.options.onComplete(this.complexity);
          }
 diff --git a/dist/schema/fieldToSchemaMap.js b/dist/schema/fieldToSchemaMap.js
-index 1ebe12b03d5a26312bfaea1c3d908ad3ca92ddfb..38eac5d9b94be4d9c703c418aa3a967bbf43c61c 100644
+index 1ebe12b03d5a26312bfaea1c3d908ad3ca92ddfb..437e5edfee0e5d7ffab626886f1a558c4b5c55ed 100644
 --- a/dist/schema/fieldToSchemaMap.js
 +++ b/dist/schema/fieldToSchemaMap.js
 @@ -10,6 +10,8 @@ import { resolveSelect } from '../utilities/select.js';
@@ -281,21 +281,74 @@ index 1ebe12b03d5a26312bfaea1c3d908ad3ca92ddfb..38eac5d9b94be4d9c703c418aa3a967b
  function formattedNameResolver({ field, ...rest }) {
      if ('name' in field) {
          if (formatName(field.name) !== field.name) {
-@@ -288,6 +290,10 @@ export const fieldToSchemaMap = {
+@@ -288,28 +290,76 @@ export const fieldToSchemaMap = {
                  const draft = Boolean(args.draft ?? context.req.query?.draft);
                  const select = resolveSelect(info, context.select);
                  const targetField = field.targetField;
+-                const fullWhere = combineQueries(where, Array.isArray(targetField.relationTo) ? {
 +                const configuredDefaultLimit = field.defaultLimit;
 +                const defaultLimit = Number.isInteger(configuredDefaultLimit) && configuredDefaultLimit > 0 ? Math.min(configuredDefaultLimit, MAX_GRAPHQL_LIST_LIMIT) : DEFAULT_GRAPHQL_LIST_LIMIT;
 +                const requestedLimit = limit ?? defaultLimit;
 +                const effectiveLimit = Number.isInteger(requestedLimit) && requestedLimit > 0 ? Math.min(requestedLimit, MAX_GRAPHQL_LIST_LIMIT) : defaultLimit;
-                 const fullWhere = combineQueries(where, Array.isArray(targetField.relationTo) ? {
++                const parentID = parent._id ?? parent.id;
++                if (Array.isArray(collection)) {
++                    const countOnlyZeroLimit = Boolean(count && requestedLimit === 0);
++                    const joinLimit = countOnlyZeroLimit ? 1 : effectiveLimit;
++                    const normalizedSort = Array.isArray(sort) ? sort[0] : sort;
++                    const parentResult = await req.payload.find({
++                        collection: collectionSlug,
++                        depth: 0,
++                        draft,
++                        fallbackLocale: req.fallbackLocale,
++                        joins: {
++                            [field.name]: {
++                                count,
++                                limit: joinLimit,
++                                page,
++                                sort: normalizedSort,
++                                where
++                            }
++                        },
++                        limit: 1,
++                        locale: req.locale,
++                        overrideAccess: false,
++                        pagination: false,
++                        req,
++                        select: {
++                            [field.name]: true
++                        },
++                        where: {
++                            id: {
++                                equals: parentID
++                            }
++                        }
++                    });
++                    const joined = parentResult?.docs?.[0]?.[field.name];
++                    return {
++                        docs: countOnlyZeroLimit ? [] : Array.isArray(joined?.docs) ? joined.docs : [],
++                        hasNextPage: countOnlyZeroLimit ? false : Boolean(joined?.hasNextPage),
++                        ...count ? {
++                            totalDocs: typeof joined?.totalDocs === 'number' ? joined.totalDocs : 0
++                        } : {}
++                    };
++                }
++                const fullWhere = combineQueries(where, Array.isArray(targetField?.relationTo) ? {
                      [field.on]: {
                          equals: {
-@@ -303,13 +309,18 @@ export const fieldToSchemaMap = {
-                 if (Array.isArray(collection)) {
-                     throw new Error('GraphQL with array of join.field.collection is not implemented');
-                 }
+                             relationTo: collectionSlug,
+-                            value: parent._id ?? parent.id
++                            value: parentID
+                         }
+                     }
+                 } : {
+                     [field.on]: {
+-                        equals: parent._id ?? parent.id
++                        equals: parentID
+                     }
+                 });
+-                if (Array.isArray(collection)) {
+-                    throw new Error('GraphQL with array of join.field.collection is not implemented');
+-                }
 -                if (count && limit === 0) {
 -                    return await req.payload.count({
 +                if (count && requestedLimit === 0) {
@@ -313,7 +366,7 @@ index 1ebe12b03d5a26312bfaea1c3d908ad3ca92ddfb..38eac5d9b94be4d9c703c418aa3a967b
                  }
                  const { docs, totalDocs } = await req.payload.find({
                      collection,
-@@ -317,7 +328,7 @@ export const fieldToSchemaMap = {
+@@ -317,7 +367,7 @@ export const fieldToSchemaMap = {
                      draft,
                      fallbackLocale: req.fallbackLocale,
                      // Fetch one extra document to determine if there are more documents beyond the requested limit (used for hasNextPage calculation).
@@ -322,7 +375,7 @@ index 1ebe12b03d5a26312bfaea1c3d908ad3ca92ddfb..38eac5d9b94be4d9c703c418aa3a967b
                      locale: req.locale,
                      overrideAccess: false,
                      page,
-@@ -327,13 +338,10 @@ export const fieldToSchemaMap = {
+@@ -327,13 +377,10 @@ export const fieldToSchemaMap = {
                      sort,
                      where: fullWhere
                  });

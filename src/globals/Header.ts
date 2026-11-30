@@ -1,7 +1,26 @@
-import type { Field, GlobalConfig } from 'payload'
+import type { Field, FieldHook, GlobalConfig } from 'payload'
 
 import { globalAccess, hiddenWithout } from '../access/roles'
 import { chromeAfterChange } from '../app/(frontend)/lib/hooks'
+
+const DEFAULT_HERO_SURENAME = 'Amir v.Tarikhi'
+const DEFAULT_HERO_PROFESSION_TEXTS = [
+  'Senior Full-Stack Web Developer',
+  'Next.js, TypeScript & Payload CMS Engineer',
+]
+
+const ensureSureNameAfterRead: FieldHook = ({ value }) =>
+  typeof value === 'string' && value.trim().length > 0 ? value : DEFAULT_HERO_SURENAME
+
+const ensureProfessionTextsAfterRead: FieldHook = ({ value }) => {
+  if (Array.isArray(value)) {
+    const cleaned = value.filter(
+      (item): item is string => typeof item === 'string' && item.length > 0,
+    )
+    if (cleaned.length > 0) return cleaned
+  }
+  return [...DEFAULT_HERO_PROFESSION_TEXTS]
+}
 
 const ARCHIVE_BACKGROUND_OPTIONS = [
   { label: 'Editorial Aurora Mesh + Tactile Grain', value: 'aurora-grain' },
@@ -163,8 +182,7 @@ const projectsArchiveGroup: Field = {
       label: 'Header Subtitle Override (optional)',
       type: 'textarea',
       admin: {
-        description:
-          'Falls back to Site Settings → Projects archive description when blank.',
+        description: 'Falls back to Site Settings → Projects archive description when blank.',
       },
     },
     {
@@ -404,7 +422,15 @@ export const Header: GlobalConfig = {
           description:
             'The Home page hero section (/): name, portrait, typing titles, and Request CV CTA. Home page layout remains preserved as originally designed.',
           fields: [
-            { name: 'sureName', type: 'text', required: true },
+            {
+              name: 'sureName',
+              type: 'text',
+              required: true,
+              defaultValue: DEFAULT_HERO_SURENAME,
+              hooks: {
+                afterRead: [ensureSureNameAfterRead],
+              },
+            },
             { name: 'profileImage', type: 'upload', relationTo: 'media' },
             { name: 'imageUrl', type: 'text' },
             {
@@ -417,6 +443,10 @@ export const Header: GlobalConfig = {
               type: 'text',
               hasMany: true,
               required: true,
+              defaultValue: () => [...DEFAULT_HERO_PROFESSION_TEXTS],
+              hooks: {
+                afterRead: [ensureProfessionTextsAfterRead],
+              },
               admin: { description: 'Job titles shown in the hero section.' },
             },
           ],

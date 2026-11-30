@@ -97,6 +97,42 @@ function CopyButton({ label, value }: { label: string; value: string }) {
 
 const shellQuote = (value: string) => `'${value.replace(/'/g, `'\\''`)}'`
 
+async function parseInspectorResponseBody(res: Response): Promise<unknown> {
+  if (typeof res.text === 'function') {
+    const raw = await res.text()
+    const trimmed = raw.trim()
+    if (!trimmed) {
+      return {
+        errors: [
+          {
+            extensions: { statusCode: res.status },
+            message:
+              res.status >= 400
+                ? `Server returned HTTP ${res.status}${res.statusText ? ` (${res.statusText})` : ''} with an empty response body.`
+                : 'Server returned an empty response body.',
+          },
+        ],
+      }
+    }
+    try {
+      return JSON.parse(raw) as unknown
+    } catch {
+      return {
+        errors: [
+          {
+            extensions: {
+              rawPreview: trimmed.slice(0, 500),
+              statusCode: res.status,
+            },
+            message: `Server returned a non-JSON response (HTTP ${res.status}${res.statusText ? ` ${res.statusText}` : ''}).`,
+          },
+        ],
+      }
+    }
+  }
+  return res.json()
+}
+
 function GraphQLInspector({
   defaultDepth,
   endpoint,
@@ -133,9 +169,16 @@ function GraphQLInspector({
 
   const text = query.queries[selectedDepth]
   const trashed = Boolean(isTrashed ?? typeof initialData?.deletedAt === 'string')
+  const hasValidDocumentId =
+    id !== undefined &&
+    id !== null &&
+    String(id) !== '' &&
+    (!(query.idType?.startsWith('Int') || query.idType?.startsWith('Float')) ||
+      Number.isFinite(Number(id)))
+  const missingDocumentId = Boolean(query.idType?.endsWith('!') && !hasValidDocumentId)
   const variables = useMemo(
     () => ({
-      ...(query.idType && id !== undefined
+      ...(query.idType && hasValidDocumentId
         ? {
             id:
               query.idType.startsWith('Int') || query.idType.startsWith('Float')
@@ -147,7 +190,7 @@ function GraphQLInspector({
       ...(query.args.locale ? { locale } : {}),
       ...(query.args.trash ? { trash: trashed } : {}),
     }),
-    [draft, id, locale, query, trashed],
+    [draft, hasValidDocumentId, id, locale, query, trashed],
   )
   const body = useMemo(() => JSON.stringify({ query: text, variables }), [text, variables])
   const url = `${origin}${endpoint}`
@@ -156,17 +199,22 @@ function GraphQLInspector({
   // arrives the response shows as running (derived from the request key, no extra state).
   const requestKey = `${authenticated}|${i18n.language}|${body}`
   useEffect(() => {
+    if (missingDocumentId) return
     const controller = new AbortController()
     const started = performance.now()
     fetch(endpoint, {
       body,
       credentials: authenticated ? 'include' : 'omit',
-      headers: { 'Accept-Language': i18n.language, 'Content-Type': 'application/json' },
+      headers: {
+        Accept: 'application/graphql-response+json, application/json',
+        'Accept-Language': i18n.language,
+        'Content-Type': 'application/json',
+      },
       method: 'POST',
       signal: controller.signal,
     })
       .then(async (res) => {
-        const data: unknown = await res.json()
+        const data = await parseInspectorResponseBody(res)
         setResponse({
           key: requestKey,
           result: {
@@ -188,19 +236,32 @@ function GraphQLInspector({
         })
       })
     return () => controller.abort()
-  }, [authenticated, body, endpoint, i18n.language, requestKey])
-  const result: Result = response?.key === requestKey ? response.result : { state: 'loading' }
+  }, [authenticated, body, endpoint, i18n.language, missingDocumentId, requestKey])
+  const result: Result = missingDocumentId
+    ? {
+        message: 'Save this document first to run its GraphQL query by ID.',
+        state: 'failed',
+      }
+    : response?.key === requestKey
+      ? response.result
+      : { state: 'loading' }
 
   const curl = [
     `curl ${shellQuote(url)} \\`,
+    `  -H 'Accept: application/graphql-response+json, application/json' \\`,
     `  -H 'Content-Type: application/json' \\`,
     ...(authenticated ? [`  -H 'Authorization: JWT <your token>' \\`] : []),
     `  --data-raw ${shellQuote(body)}`,
   ].join('\n')
+  const responseRecord =
+    result.state === 'done' && result.data && typeof result.data === 'object'
+      ? (result.data as { error?: unknown; errors?: unknown })
+      : null
   const errors =
     result.state === 'done' &&
-    Array.isArray((result.data as { errors?: unknown[] } | null)?.errors) &&
-    ((result.data as { errors: unknown[] }).errors.length ?? 0) > 0
+    (result.status >= 400 ||
+      Boolean(responseRecord?.error) ||
+      (Array.isArray(responseRecord?.errors) && responseRecord.errors.length > 0))
 
   return (
     <Gutter className="query-inspector graphql-inspector" right={false}>

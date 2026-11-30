@@ -50,10 +50,7 @@ const asRoleIds = (ids: ID[]) => ids as NonNullable<User['roles']>
  * before `versions.drafts` was enabled (`_status` does not exist / null).
  */
 export const PUBLISHED_OR_LEGACY_WHERE: Where = {
-  or: [
-    { _status: { equals: 'published' } },
-    { _status: { exists: false } },
-  ],
+  or: [{ _status: { equals: 'published' } }, { _status: { exists: false } }],
 }
 
 /**
@@ -220,18 +217,35 @@ async function loadRoles(req: PayloadRequest, ids: ID[]): Promise<RoleDoc[]> {
   const missing = ids.filter((id) => !cache.has(String(id)))
   if (missing.length > 0) {
     try {
-      const { docs } = await req.payload.find({
-        collection: 'roles',
-        where: { id: { in: missing } },
-        depth: 0,
-        joins: false,
-        limit: missing.length,
-        pagination: false,
-        overrideAccess: true,
-        req,
-      })
+      const fetchMissingRoles = async (): Promise<RoleDoc[]> => {
+        const retryDelaysMs = inTransaction ? [] : [80, 200]
+        let lastError: unknown
+        for (let attempt = 0; attempt <= retryDelaysMs.length; attempt += 1) {
+          try {
+            const { docs } = await req.payload.find({
+              collection: 'roles',
+              where: { id: { in: missing } },
+              depth: 0,
+              joins: false,
+              limit: missing.length,
+              pagination: false,
+              overrideAccess: true,
+              req,
+            })
+            return docs as RoleDoc[]
+          } catch (attemptErr) {
+            lastError = attemptErr
+            if (attempt < retryDelaysMs.length) {
+              await new Promise((resolve) => setTimeout(resolve, retryDelaysMs[attempt]))
+            }
+          }
+        }
+        throw lastError
+      }
+
+      const docs = await fetchMissingRoles()
       const expiresAt = Date.now() + ROLE_CACHE_TTL_MS
-      for (const doc of docs as RoleDoc[]) {
+      for (const doc of docs) {
         const key = String(doc.id)
         cache.set(key, doc)
         if (!inTransaction) {
@@ -541,9 +555,7 @@ export async function ensureRoles(payload: Payload): Promise<void> {
       )
     }
 
-    const roleless = users.filter(
-      (user) => idsOf(user.roles).length === 0 && user !== promoted,
-    )
+    const roleless = users.filter((user) => idsOf(user.roles).length === 0 && user !== promoted)
     if (roleless.length > 0) {
       payload.logger.warn(
         `[roles] ${roleless.length} user(s) have no role and cannot open the admin: ${roleless

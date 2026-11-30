@@ -240,6 +240,40 @@ describe('Admin-authorized Payload GraphQL routes', () => {
     expect(await response.text()).toBe('GraphQL error')
   })
 
+  it('synthesizes structured GraphQL JSON when the underlying handler returns an empty-body 415 or 500 while preserving 406', async () => {
+    authMock.mockResolvedValue({ user: editor })
+
+    graphqlHandlerMock.mockResolvedValueOnce(new Response(null, { status: 500 }))
+    const res500 = await POST(makePostRequest())
+    expect(res500.status).toBe(500)
+    expect(res500.headers.get('cache-control')).toBe('no-store')
+    expect(await res500.json()).toEqual({
+      errors: [
+        {
+          extensions: { statusCode: 500 },
+          message: 'Something went wrong while executing the GraphQL request.',
+        },
+      ],
+    })
+
+    graphqlHandlerMock.mockResolvedValueOnce(new Response(null, { status: 415 }))
+    const res415 = await POST(makePostRequest())
+    expect(res415.status).toBe(415)
+    expect(await res415.json()).toEqual({
+      errors: [
+        {
+          extensions: { statusCode: 415 },
+          message: 'Unsupported Content-Type header. Expected application/json.',
+        },
+      ],
+    })
+
+    graphqlHandlerMock.mockResolvedValueOnce(new Response(null, { status: 406 }))
+    const res406 = await POST(makePostRequest())
+    expect(res406.status).toBe(406)
+    expect(await res406.text()).toBe('')
+  })
+
   it('uses the same Admin policy to protect the development GraphQL Playground', async () => {
     const request = new Request('https://cms.example.test/api/graphql-playground')
     const denied = await playgroundGET(request)

@@ -12,11 +12,74 @@ export const runtime = 'nodejs'
 // after the existing Admin-role gate succeeds. Rate checks therefore precede all body reads.
 const withGraphQLRequestRateLimit = createGraphQLRequestRateLimiter()
 
+const EMPTY_BODY_GRAPHQL_MESSAGES: Record<number, string> = {
+  405: 'GraphQL route only accepts POST requests.',
+  415: 'Unsupported Content-Type header. Expected application/json.',
+  500: 'Something went wrong while executing the GraphQL request.',
+}
+
+const withStructuredGraphQLErrorFallback = (
+  handler: (request: Request) => Promise<Response>,
+): ((request: Request) => Promise<Response>) => {
+  return async (request) => {
+    try {
+      const response = await handler(request)
+      // Preserve GraphQL over HTTP `406 Not Acceptable` empty responses and any non-2xx response
+      // that already carries a body, while turning 0-byte 405/415/5xx responses from `graphql-http`
+      // into valid GraphQL JSON so `res.json()` callers never fail with `unexpected end of data`.
+      if (response.status >= 400 && response.status !== 406) {
+        const clonedText = await response.clone().text()
+        if (clonedText.length === 0) {
+          const headers = new Headers(response.headers)
+          headers.set('Content-Type', 'application/json; charset=utf-8')
+          const message =
+            EMPTY_BODY_GRAPHQL_MESSAGES[response.status] ??
+            `GraphQL request failed with HTTP ${response.status}.`
+          return new Response(
+            JSON.stringify({
+              errors: [
+                {
+                  extensions: { statusCode: response.status },
+                  message,
+                },
+              ],
+            }),
+            {
+              headers,
+              status: response.status,
+              statusText: response.statusText,
+            },
+          )
+        }
+      }
+      return response
+    } catch {
+      return Response.json(
+        {
+          errors: [
+            {
+              extensions: { statusCode: 500 },
+              message: EMPTY_BODY_GRAPHQL_MESSAGES[500],
+            },
+          ],
+        },
+        { status: 500 },
+      )
+    }
+  }
+}
+
 export const POST = withPayloadAdminPanelAuthorization(
   config,
   withGraphQLRequestRateLimit(
     config,
-    withGraphQLRequestBodyLimit(config, withGraphQLQueryNestingLimit(config, GRAPHQL_POST(config))),
+    withGraphQLRequestBodyLimit(
+      config,
+      withGraphQLQueryNestingLimit(
+        config,
+        withStructuredGraphQLErrorFallback(GRAPHQL_POST(config)),
+      ),
+    ),
   ),
   { passAuthenticatedUser: true },
 )

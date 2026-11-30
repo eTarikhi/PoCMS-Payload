@@ -1,7 +1,18 @@
-import type { GlobalConfig } from 'payload'
+import type { FieldHook, GlobalConfig } from 'payload'
 
 import { globalAccess, hiddenWithout } from '../access/roles'
 import { chromeAfterChange } from '../app/(frontend)/lib/hooks'
+
+const DEFAULT_SITE_NAME = 'Amir v.Tarikhi Live Resume'
+const DEFAULT_OWNER_NAME = 'Amir v.Tarikhi'
+const DEFAULT_SITE_TITLE = 'Amir v.Tarikhi Live Resume | Full-Stack Senior Web Developer'
+const DEFAULT_META_DESCRIPTION =
+  'Senior PHP, JavaScript & MySQL, Mid. React & Next.js, Jr. Node.js & Laravel, E-Commerce CMS, WordPress, WooCommerce & Shopify Developer ..'
+
+const nonEmptyTextAfterRead =
+  (fallback: string): FieldHook =>
+  ({ value }) =>
+    typeof value === 'string' && value.trim().length > 0 ? value : fallback
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -31,7 +42,10 @@ export const SiteSettings: GlobalConfig = {
                   name: 'siteName',
                   type: 'text',
                   required: true,
-                  defaultValue: 'Amir v.Tarikhi Live Resume',
+                  defaultValue: DEFAULT_SITE_NAME,
+                  hooks: {
+                    afterRead: [nonEmptyTextAfterRead(DEFAULT_SITE_NAME)],
+                  },
                   admin: {
                     width: '50%',
                     description: 'Used as Open Graph site_name across the site and articles.',
@@ -41,7 +55,10 @@ export const SiteSettings: GlobalConfig = {
                   name: 'ownerName',
                   type: 'text',
                   required: true,
-                  defaultValue: 'Amir v.Tarikhi',
+                  defaultValue: DEFAULT_OWNER_NAME,
+                  hooks: {
+                    afterRead: [nonEmptyTextAfterRead(DEFAULT_OWNER_NAME)],
+                  },
                   admin: {
                     width: '50%',
                     description:
@@ -84,7 +101,10 @@ export const SiteSettings: GlobalConfig = {
               name: 'siteTitle',
               type: 'text',
               required: true,
-              defaultValue: 'Amir v.Tarikhi Live Resume | Full-Stack Senior Web Developer',
+              defaultValue: DEFAULT_SITE_TITLE,
+              hooks: {
+                afterRead: [nonEmptyTextAfterRead(DEFAULT_SITE_TITLE)],
+              },
               admin: {
                 description: 'Default <title> of the home page.',
               },
@@ -93,8 +113,10 @@ export const SiteSettings: GlobalConfig = {
               name: 'metaDescription',
               type: 'textarea',
               required: true,
-              defaultValue:
-                'Senior PHP, JavaScript & MySQL, Mid. React & Next.js, Jr. Node.js & Laravel, E-Commerce CMS, WordPress, WooCommerce & Shopify Developer ..',
+              defaultValue: DEFAULT_META_DESCRIPTION,
+              hooks: {
+                afterRead: [nonEmptyTextAfterRead(DEFAULT_META_DESCRIPTION)],
+              },
               admin: {
                 description: 'Default <meta name="description"> of the home page.',
               },
@@ -802,8 +824,7 @@ export const SiteSettings: GlobalConfig = {
                     {
                       name: 'notFoundDescription',
                       type: 'text',
-                      defaultValue:
-                        'This article does not exist, or it has no page on this site.',
+                      defaultValue: 'This article does not exist, or it has no page on this site.',
                       admin: { width: '60%' },
                     },
                   ],

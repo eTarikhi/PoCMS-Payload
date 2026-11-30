@@ -5,12 +5,13 @@ allowBuilds:
   unrs-resolver: true
   workerd: true
 
+minimumReleaseAgeExclude:
+  - '@axe-core/playwright@4.14.0'
+
 onlyBuiltDependencies:
   - sharp
   - esbuild
   - sunrs-resolver
-
-minimumReleaseAgeExclude:
-  - '@axe-core/playwright@4.14.0'
 patchedDependencies:
   '@payloadcms/graphql@3.90.2': patches/@payloadcms__graphql@3.90.2.patch
+  '@payloadcms/next@3.90.2': patches/@payloadcms__next@3.90.2.patch

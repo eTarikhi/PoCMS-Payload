@@ -6,7 +6,7 @@ type RouteHandler = (request: Request, authenticatedUser?: unknown) => Promise<R
 type RequestAuthenticator = (request: Request) => Promise<unknown>
 type AdminAuthorizationOptions = { passAuthenticatedUser?: boolean }
 
-const authorizationError = (status: 401 | 403, message: string): Response =>
+const authorizationError = (status: 401 | 403 | 503, message: string): Response =>
   Response.json({ error: message }, { status, headers: { 'Cache-Control': 'no-store' } })
 
 /** Prevent role-scoped GraphQL and Admin UI responses from being reused by HTTP caches. */
@@ -31,7 +31,15 @@ export function withAdminPanelAuthorization(
   options: AdminAuthorizationOptions = {},
 ): RouteHandler {
   return async (request) => {
-    const user = await authenticate(request)
+    let user: unknown
+    try {
+      user = await authenticate(request)
+    } catch {
+      return authorizationError(
+        503,
+        'Authentication service is temporarily unavailable. Please retry.',
+      )
+    }
 
     if (!user) {
       return authorizationError(401, 'Authentication required.')

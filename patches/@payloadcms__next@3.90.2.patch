@@ -1,0 +1,67 @@
+diff --git a/dist/routes/graphql/handler.js b/dist/routes/graphql/handler.js
+index 10ade6d505b1630cf79d8c2b236537959d1cbea2..f07eb513685048321f36baef1b97846b359e8a2d 100644
+--- a/dist/routes/graphql/handler.js
++++ b/dist/routes/graphql/handler.js
+@@ -7,8 +7,8 @@ const handleError = async ({
+   payload,
+   req
+ }) => {
+-  const status = err.originalError.status || httpStatus.INTERNAL_SERVER_ERROR;
+-  let errorMessage = err.message;
++  const status = err?.originalError?.status || err?.extensions?.statusCode || httpStatus.INTERNAL_SERVER_ERROR;
++  let errorMessage = err?.message || 'Something went wrong.';
+   logError({
+     err,
+     payload
+@@ -135,10 +135,50 @@ export const POST = config => async request => {
+     for (const key in headers) {
+       resHeaders.append(key, headers[key]);
+     }
++    const mergedHeaders = req.responseHeaders ? mergeHeaders(req.responseHeaders, resHeaders) : resHeaders;
++    if (apiResponse.status >= httpStatus.INTERNAL_SERVER_ERROR && apiResponse.body === null) {
++      mergedHeaders.set('content-type', 'application/json; charset=utf-8');
++      return new Response(JSON.stringify({
++        errors: [{
++          extensions: {
++            statusCode: apiResponse.status
++          },
++          message: 'Something went wrong.'
++        }]
++      }), {
++        headers: mergedHeaders,
++        status: apiResponse.status
++      });
++    }
+     return new Response(apiResponse.body, {
+-      headers: req.responseHeaders ? mergeHeaders(req.responseHeaders, resHeaders) : resHeaders,
++      headers: mergedHeaders,
+       status: apiResponse.status
+     });
++  } catch (err) {
++    const status = typeof err === 'object' && err !== null && 'status' in err && typeof err.status === 'number' ? err.status : httpStatus.INTERNAL_SERVER_ERROR;
++    logError({
++      err,
++      payload
++    });
++    const errorMessage = !payload.config.debug && status >= httpStatus.INTERNAL_SERVER_ERROR ? 'Something went wrong.' : err instanceof Error ? err.message : 'Something went wrong.';
++    const resHeaders = headersWithCors({
++      headers: new Headers({
++        'content-type': 'application/json; charset=utf-8'
++      }),
++      req
++    });
++    const mergedHeaders = req.responseHeaders ? mergeHeaders(req.responseHeaders, resHeaders) : resHeaders;
++    return new Response(JSON.stringify({
++      errors: [{
++        extensions: {
++          statusCode: status
++        },
++        message: errorMessage
++      }]
++    }), {
++      headers: mergedHeaders,
++      status
++    });
+   } finally {
+     // GraphQL parses the body itself instead of going through wrapInternalEndpoints, and an
+     // operation that writes no document never reaches the operation-level cleanup.
