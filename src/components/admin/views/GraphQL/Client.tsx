@@ -193,6 +193,16 @@ function GraphQLInspector({
     [draft, hasValidDocumentId, id, locale, query, trashed],
   )
   const body = useMemo(() => JSON.stringify({ query: text, variables }), [text, variables])
+  const variablesJson = useMemo(() => JSON.stringify(variables, null, 2), [variables])
+  const playgroundHref = useMemo(() => {
+    if (!playground) return null
+    const params = new URLSearchParams()
+    params.set('query', text)
+    if (Object.keys(variables).length > 0) {
+      params.set('variables', variablesJson)
+    }
+    return `${playground}?${params.toString()}`
+  }, [playground, text, variables, variablesJson])
   const url = `${origin}${endpoint}`
 
   // One request per option change; a newer request aborts the older one. Until its answer
@@ -283,8 +293,8 @@ function GraphQLInspector({
           <span>
             <span className="acn:font-mono acn:text-xs acn:text-muted-foreground">POST</span> {url}
           </span>
-          {playground ? (
-            <a href={playground} rel="noopener noreferrer" target="_blank">
+          {playgroundHref ? (
+            <a href={playgroundHref} rel="noopener noreferrer" target="_blank">
               Open GraphQL Playground<span className="acn:sr-only"> (opens in a new tab)</span>
             </a>
           ) : null}
@@ -376,7 +386,10 @@ function GraphQLInspector({
           >
             {text}
           </pre>
-          <h3 className="acn:mt-4 acn:mb-2 acn:text-sm acn:font-semibold">Variables</h3>
+          <div className="acn:mt-4 acn:mb-2 acn:flex acn:flex-wrap acn:items-center acn:justify-between acn:gap-2">
+            <h3 className="acn:m-0 acn:text-sm acn:font-semibold">Variables</h3>
+            <CopyButton label="Copy variables" value={variablesJson} />
+          </div>
           <JSONView label="Query variables" value={variables} />
         </section>
 

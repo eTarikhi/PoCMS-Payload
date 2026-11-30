@@ -307,6 +307,33 @@ describe('Admin-authorized Payload GraphQL routes', () => {
     expect(playgroundHandlerMock).toHaveBeenCalledWith(request)
   })
 
+  it('injects endpoint-normalization bootstrap and prefilled ?query/&variables tabs into Playground HTML responses', async () => {
+    authMock.mockResolvedValue({ user: editor })
+    playgroundHandlerMock.mockResolvedValueOnce(
+      new Response(
+        '<!DOCTYPE html><html><head><title>GraphQL Playground</title></head><body><div id="playground-config">{"endpoint":"/api/graphql","settings":{"request.credentials":"include"},"canSaveConfig":false}</div></body></html>',
+        {
+          headers: { 'Content-Type': 'text/html' },
+          status: 200,
+        },
+      ),
+    )
+
+    const request = new Request(
+      'https://cms.example.test/api/graphql-playground?query=query%20Project(%24id%3A%20Int!)%20%7B%20Project(id%3A%20%24id)%20%7B%20id%20%7D%20%7D&variables=%7B%22id%22%3A1%7D',
+    )
+    const response = await playgroundGET(request)
+    expect(response.status).toBe(200)
+    expect(response.headers.get('cache-control')).toBe('no-store')
+
+    const html = await response.text()
+    expect(html).toContain('var storageKey="graphql-playground"')
+    expect(html).toContain('var ep="/api/graphql"')
+    expect(html).toContain('"name":"Admin Query"')
+    expect(html).toContain('"query":"query Project($id: Int!) { Project(id: $id) { id } }"')
+    expect(html).toContain('"variables":"{\\"id\\":1}"')
+  })
+
   it('preserves Payload GraphQL CORS preflight headers while disabling caching', async () => {
     optionsHandlerMock.mockResolvedValueOnce(
       new Response(null, {
