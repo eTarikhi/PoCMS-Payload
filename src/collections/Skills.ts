@@ -1,3 +1,8 @@
+/**
+ * `skills` orderable collection tracking technical proficiencies (0–100%), contextual bar colors,
+ * and reverse `relatedProjects` joins.
+ */
+
 import { contentAccess, hiddenWithout } from '@/access/roles'
 import type { CollectionConfig } from 'payload'
 import { homeSectionAfterChange, homeSectionAfterDelete } from '../app/(frontend)/lib/hooks'

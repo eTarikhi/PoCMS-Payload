@@ -1,3 +1,8 @@
+/**
+ * Responsive hero cover image component for article detail pages with LQIP `blurDataURL`
+ * placeholder and focal-point `object-position` support.
+ */
+
 import { CoverImage } from '../ui/CoverImage'
 
 // Contained 16:9 cover image aligned strictly within `.article-layout`.

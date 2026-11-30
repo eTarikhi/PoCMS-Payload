@@ -1,3 +1,5 @@
+/** Registers all custom Admin Dashboard widgets and defines the default responsive Dashboard grid layout. */
+
 import type { CollectionSlug, DashboardConfig, Field, WidgetInstance } from 'payload'
 
 import { hasCapability } from '@/access/permissions'

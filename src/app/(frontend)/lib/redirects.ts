@@ -1,3 +1,5 @@
+/** Cached redirect lookup service backed by persisted GraphQL (`public.redirects.v1`) and Local API fallback. */
+
 import { unstable_cache } from 'next/cache'
 
 import type { Redirect } from '@/payload-types'

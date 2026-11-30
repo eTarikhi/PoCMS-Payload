@@ -1,3 +1,8 @@
+/**
+ * Curated Font Awesome / SVG icon lookup tables (`getServiceIcon`, `getFooterIcon`) used by
+ * public Services cards and Footer social/contact links without bundling entire icon packs.
+ */
+
 import type { ReactNode } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {

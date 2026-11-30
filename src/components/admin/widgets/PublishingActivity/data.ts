@@ -1,3 +1,5 @@
+/** Aggregates time-bucketed publishing/update counts across portfolio collections for `PublishingActivityWidget`. */
+
 import type { CollectionSlug } from 'payload'
 
 /** One month of the publishing chart. `key` is `YYYY-MM` (UTC). */

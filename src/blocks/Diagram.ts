@@ -1,3 +1,8 @@
+/**
+ * Lexical rich-text `Diagram` block schema for embedding deterministic server-rendered
+ * Mermaid flowcharts and sequence diagrams without client-side Mermaid bundle overhead.
+ */
+
 import type { Block } from 'payload'
 
 export const DiagramBlock: Block = {

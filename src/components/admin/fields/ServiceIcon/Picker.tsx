@@ -1,5 +1,7 @@
 'use client'
 
+/** Visual searchable icon grid picker for choosing `Services.icon` values in the Admin editor. */
+
 import type { SelectFieldClientComponent } from 'payload'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import React from 'react'

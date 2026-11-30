@@ -1,3 +1,8 @@
+/**
+ * `Media` collection hooks using `sharp` to generate tiny base64 WebP LQIP `blurDataURL` placeholders
+ * automatically whenever raster images are uploaded or updated.
+ */
+
 import type { CollectionAfterChangeHook, CollectionBeforeChangeHook } from 'payload'
 import sharp from 'sharp'
 

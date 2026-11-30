@@ -1,3 +1,5 @@
+/** Queries `pg_stat_database`, `pg_stat_user_tables`, `pg_indexes`, and batched `UNION ALL` sequence health metrics. */
+
 import type { Payload } from 'payload'
 
 import type {

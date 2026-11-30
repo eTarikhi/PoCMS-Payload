@@ -1,3 +1,5 @@
+/** Homepage `#services` grid displaying offered capabilities and icons from the `services` collection. */
+
 import Link from 'next/link'
 
 import { DEFAULT_SITE_SETTINGS } from '@/app/(frontend)/lib/mappers'

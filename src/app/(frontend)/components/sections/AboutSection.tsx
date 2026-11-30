@@ -1,3 +1,5 @@
+/** Homepage `#about` section rendering the author bio, dual-photo collage, key facts, and CV request/download CTA. */
+
 import Image from 'next/image'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCheck } from '@fortawesome/free-solid-svg-icons'

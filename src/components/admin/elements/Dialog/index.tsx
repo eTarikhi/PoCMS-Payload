@@ -1,5 +1,7 @@
 'use client'
 
+/** Scoped `acn:` Admin UI modal `Dialog` primitives built on `@base-ui/react/dialog`. */
+
 import * as React from 'react'
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 import { XIcon } from 'lucide-react'

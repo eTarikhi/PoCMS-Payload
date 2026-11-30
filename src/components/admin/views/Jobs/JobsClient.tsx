@@ -1,5 +1,7 @@
 'use client'
 
+/** Interactive `/admin/jobs` client for inspecting Payload job queues, schedules, task history, and triggering manual runs. */
+
 import { toast } from '@payloadcms/ui'
 import { PlayIcon, PlusIcon, RefreshCwIcon, Trash2Icon, XCircleIcon } from 'lucide-react'
 import React, { useMemo, useState } from 'react'

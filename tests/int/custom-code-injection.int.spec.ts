@@ -1,3 +1,5 @@
+/** Integration tests verifying `custom-code` Global sanitization, route-scope matching, client injection, and kill-switch env vars. */
+
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { cleanup, render } from '@testing-library/react'

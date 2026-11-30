@@ -1,3 +1,8 @@
+/**
+ * Cold-storage sidecar service reading/writing large email HTML/text bodies in `mail_message_bodies`
+ * (with optional Vercel Blob offload for oversized payloads) to keep `mail_messages` table scans fast.
+ */
+
 import { put } from '@vercel/blob'
 import type { Payload, PayloadRequest, TaskConfig } from 'payload'
 

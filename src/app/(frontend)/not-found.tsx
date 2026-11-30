@@ -1,3 +1,5 @@
+/** Branded 404 Not Found page for the public portfolio frontend wrapped in `SiteChrome`. */
+
 import '@/app/(frontend)/styles/article.css'
 
 import Link from 'next/link'

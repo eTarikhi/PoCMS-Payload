@@ -1,3 +1,8 @@
+/**
+ * Configures Payload’s `@payloadcms/db-vercel-postgres` Neon/PostgreSQL adapter, normalizing `sslmode`,
+ * enabling `blocksAsJSON: true`, and sizing serverless WebSocket connection pools.
+ */
+
 import type { VercelPostgresAdapterArgs } from '@payloadcms/db-vercel-postgres'
 
 import { phase1BeforeSchemaInit } from './postgresSchemaHooks'

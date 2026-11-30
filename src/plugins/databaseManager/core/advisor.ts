@@ -1,3 +1,8 @@
+/**
+ * PostgreSQL catalog diagnostics detecting unindexed foreign keys, unused indexes, bloated tables,
+ * `pg_stat_statements` slow queries, and orphaned `media` rows.
+ */
+
 import type {
   DatabaseAdvisorReport,
   MissingFkIndexItem,

@@ -1,4 +1,7 @@
 // @vitest-environment node
+
+/** Tests verifying `createGraphQLListLimitRule` caps collection, version, and polymorphic join list limits across the schema. */
+
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 

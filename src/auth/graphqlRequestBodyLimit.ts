@@ -1,3 +1,8 @@
+/**
+ * Streaming request-body byte cap (1 MiB) and upload deadline (15s) wrapper for GraphQL endpoints,
+ * reconstructing clean Fetch `Request` instances safely across Node 22/24 and Next.js `NextRequest` proxies.
+ */
+
 import { headersWithCors, type PayloadRequest, type SanitizedConfig } from 'payload'
 
 export const MAX_GRAPHQL_REQUEST_BODY_BYTES = 1_048_576

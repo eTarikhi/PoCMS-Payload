@@ -1,3 +1,8 @@
+/**
+ * Route-level authorization wrapper for `/api/graphql` and `/api/graphql-playground` that enforces
+ * `Users.access.admin` role checks, sets `Cache-Control: no-store`, and rejects unauthenticated callers.
+ */
+
 import { getPayload, type SanitizedConfig } from 'payload'
 
 import { hasAnyRole } from '@/access/permissions'

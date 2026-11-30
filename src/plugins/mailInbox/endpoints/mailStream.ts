@@ -1,3 +1,8 @@
+/**
+ * Server-Sent Events (`GET /api/mail/stream`) endpoint delivering real-time inbox updates via
+ * in-process pub/sub, adaptive cursor polling, and optional unpooled PostgreSQL `LISTEN/NOTIFY`.
+ */
+
 import pg from 'pg'
 import type { CollectionSlug, Endpoint } from 'payload'
 

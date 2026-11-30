@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Shared hero header for `/articles` and `/projects` archive hubs, combining Header Studio backgrounds,
+ * breadcrumb trails, stat pills, search inputs, category pills, and layout-mode toggles.
+ */
+
 import Link from 'next/link'
 import { useEffect, useRef, type PointerEvent } from 'react'
 

@@ -1,3 +1,8 @@
+/**
+ * Payload collection and global access-control builders backed by the `roles` RBAC model.
+ * Enforces public read rules (including draft visibility gates) and role-derived write/admin permissions.
+ */
+
 import type {
   Access,
   CollectionAfterChangeHook,

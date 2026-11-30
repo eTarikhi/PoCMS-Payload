@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Responsive top navbar supporting smooth-scroll section Spy links on `/` and route navigation
+ * across `/articles`, `/projects`, and `/contact`, with accessible mobile collapse handling.
+ */
+
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 

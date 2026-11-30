@@ -1,3 +1,5 @@
+/** Deterministic sample telemetry fixtures used when previewing Dashboard widgets on `/admin/gallery`. */
+
 import type { CIReport } from '@/integrations/github'
 import type { FieldReport, LabRun } from '@/integrations/google'
 import type { Deployment, TrafficReport } from '@/integrations/vercel'

@@ -1,3 +1,8 @@
+/**
+ * Isomorphic Lexical JSON tree utilities: plain-text extraction, word-count reading time,
+ * deterministic heading slug generation, Table of Contents extraction, and internal link resolution.
+ */
+
 import { slugify } from './slug'
 
 /**

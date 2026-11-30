@@ -1,3 +1,8 @@
+/**
+ * `mailInboxPlugin` entry point registering all `mail-*` collections, `/admin/inbox` view,
+ * webhook/SSE/action endpoints, background workflows, and `form-submissions` bridge hooks.
+ */
+
 import type { CollectionConfig, Plugin } from 'payload'
 
 import { createMailAttachmentsCollection } from './collections/MailAttachments'

@@ -1,3 +1,8 @@
+/**
+ * `custom-code` Admin-only Global allowing administrators to inject scoped `<head>` tags, CSS,
+ * and body scripts with route-scope rules and emergency environment kill-switches.
+ */
+
 import type { Field, GlobalConfig } from 'payload'
 
 import { customCodeFieldAccess, customCodeGlobalAccess, hiddenWithout } from '../access/roles'

@@ -1,4 +1,7 @@
 // @vitest-environment node
+
+/** Next.js App Router dispatch tests proving non-allowed HTTP methods on `/api/graphql` and `/api/graphql-playground` return `405`. */
+
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 /**

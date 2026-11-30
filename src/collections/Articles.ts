@@ -1,3 +1,8 @@
+/**
+ * `articles` collection configuration: draft/versioned technical blog posts with Lexical case-study blocks,
+ * primary vs. detail media, reading-time/slug hooks, version retention controls, and Next.js cache invalidation.
+ */
+
 import type { CollectionConfig } from 'payload'
 
 import { draftContentAccess, hiddenWithout } from '@/access/roles'

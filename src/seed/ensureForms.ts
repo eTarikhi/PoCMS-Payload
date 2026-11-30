@@ -1,3 +1,5 @@
+/** Idempotent startup/seed helper ensuring default `contact` and `request-cv` forms exist when the `forms` table is empty. */
+
 import type { Payload } from 'payload'
 
 import { FORMS_COLLECTION } from '@/plugins/formBuilder'

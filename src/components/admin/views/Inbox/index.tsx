@@ -1,3 +1,5 @@
+/** Server view (`InboxView` at `/admin/inbox`) enforcing `viewMail` access and hydrating initial threads, labels, and identities. */
+
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { Gutter, SetStepNav } from '@payloadcms/ui'
 import { notFound, redirect } from 'next/navigation'

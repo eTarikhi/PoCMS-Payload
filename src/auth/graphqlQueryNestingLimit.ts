@@ -1,3 +1,8 @@
+/**
+ * Pre-parse lexical nesting guard for `/api/graphql` requests, rejecting pathologically deep
+ * `{ ... }` token nesting before `graphql.parse()` can exhaust V8 stack frames.
+ */
+
 import { Lexer, Source, TokenKind } from 'graphql'
 import { headersWithCors, type PayloadRequest, type SanitizedConfig } from 'payload'
 

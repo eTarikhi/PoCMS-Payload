@@ -1,3 +1,5 @@
+/** REST endpoints (`/api/admin/database/*`) backing the `/admin/database` console, strictly gated by `manageDatabase`. */
+
 import type { Endpoint, PayloadRequest } from 'payload'
 
 import { hasCapability } from '@/access/permissions'

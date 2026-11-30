@@ -1,3 +1,8 @@
+/**
+ * Server Component slots (`CustomHeadSlot`, `CustomBodyStartSlot`, `CustomAfterFooterSlot`) fetching
+ * sanitized `custom-code` Global payloads when custom code injection is enabled.
+ */
+
 import React from 'react'
 
 import {

@@ -1,3 +1,5 @@
+/** `mail-attachments` private upload collection storing inbound/outbound email attachments with RBAC read guards. */
+
 import crypto from 'node:crypto'
 import path from 'node:path'
 import { APIError, type CollectionBeforeOperationHook, type CollectionConfig } from 'payload'

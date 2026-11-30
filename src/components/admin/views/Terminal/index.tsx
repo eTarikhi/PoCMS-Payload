@@ -1,3 +1,5 @@
+/** Server view (`TerminalView` at `/admin/terminal`) restricted strictly to `NODE_ENV === "development"` and `useTerminal` capability. */
+
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { Gutter, SetStepNav } from '@payloadcms/ui'
 import { notFound, redirect } from 'next/navigation'

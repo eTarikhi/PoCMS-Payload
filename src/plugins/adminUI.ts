@@ -1,3 +1,8 @@
+/**
+ * Payload plugin applying project-wide Admin UI conventions across collections and globals:
+ * `TanStackListView`, `BooleanCell`, `ListSummary`, and the **GraphQL** (order 450) + **FGQL** (order 475) document tabs.
+ */
+
 import type { CollectionConfig, DocumentTabCondition, Field, GlobalConfig, Plugin } from 'payload'
 
 import { hasEntityFGQLOperations } from '@/components/admin/views/FGQL/operations'

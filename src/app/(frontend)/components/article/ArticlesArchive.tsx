@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Interactive `/articles` archive UI providing client-side search, category filtering,
+ * and grid vs. editorial list view switching.
+ */
+
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 

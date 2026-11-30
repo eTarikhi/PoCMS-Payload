@@ -1,5 +1,7 @@
 'use client'
 
+/** List-table `Cell` component rendering a color swatch alongside Bootstrap contextual color names (`Skills.color`). */
+
 import type { DefaultCellComponentProps } from 'payload'
 import React from 'react'
 

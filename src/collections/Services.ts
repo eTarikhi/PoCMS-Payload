@@ -1,3 +1,8 @@
+/**
+ * `services` orderable collection defining offered consulting/engineering services,
+ * paired with custom Font Awesome / Bootstrap icon picker fields.
+ */
+
 import { contentAccess, hiddenWithout } from '@/access/roles'
 import type { CollectionConfig } from 'payload'
 import { homeSectionAfterChange, homeSectionAfterDelete } from '../app/(frontend)/lib/hooks'

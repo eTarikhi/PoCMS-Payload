@@ -1,3 +1,8 @@
+/**
+ * Lexical rich-text `Code` block schema supporting syntax-highlighted source snippets,
+ * optional filenames, and line-range highlighting via Shiki.
+ */
+
 import type { Block } from 'payload'
 
 export const CODE_LANGUAGE_OPTIONS = [

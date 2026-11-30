@@ -1,5 +1,7 @@
 'use client'
 
+/** 3-pane `/admin/inbox` mail client (folders/labels, thread list, sanitized conversation reader) with SSE real-time updates. */
+
 import { toast } from '@payloadcms/ui'
 import {
   AlertTriangleIcon,

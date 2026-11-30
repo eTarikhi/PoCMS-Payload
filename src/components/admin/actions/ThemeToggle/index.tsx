@@ -1,5 +1,7 @@
 'use client'
 
+/** Admin header light/dark theme toggle button powered by Payload `useTheme` and circular View Transitions. */
+
 import { useTheme } from '@payloadcms/ui'
 import { MoonIcon, SunIcon } from 'lucide-react'
 import React from 'react'

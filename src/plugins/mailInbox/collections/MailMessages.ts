@@ -1,3 +1,8 @@
+/**
+ * `mail-messages` collection storing normalized email headers, participants, snippets, delivery state,
+ * and references to offloaded HTML/plain bodies in `mail_message_bodies`.
+ */
+
 import type { CollectionConfig, CollectionSlug } from 'payload'
 
 import { capabilityAccess } from '@/access/roles'

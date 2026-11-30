@@ -1,3 +1,5 @@
+/** Query and DTO mapping layer for `/admin/inbox` (folder counts, paginated threads, hydrated messages, sender identities). */
+
 import { APIError, type CollectionSlug, type Payload, type PayloadRequest, type Where } from 'payload'
 
 import { executePayloadSql, qualifiedPayloadTable } from '@/lib/payloadSql'

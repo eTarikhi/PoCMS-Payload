@@ -1,3 +1,8 @@
+/**
+ * Executes safe PostgreSQL maintenance actions (`ANALYZE`, `VACUUM`, `REINDEX CONCURRENTLY`, sequence resync)
+ * preferring unpooled direct connections and falling back gracefully when behind a pooler.
+ */
+
 import type { Payload } from 'payload'
 
 import { ensureOrderable } from '@/access/orderable'

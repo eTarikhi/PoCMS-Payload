@@ -1,3 +1,8 @@
+/**
+ * Standardized Admin notice card explaining missing optional integration env vars (`not-configured`)
+ * or external API failures without crashing Dashboard widgets.
+ */
+
 import { ExternalLinkIcon, PlugZapIcon, TriangleAlertIcon } from 'lucide-react'
 import React from 'react'
 

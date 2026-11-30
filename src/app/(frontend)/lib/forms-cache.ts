@@ -1,3 +1,8 @@
+/**
+ * Fetches and caches published CMS forms via persisted GraphQL (`public.forms.v1`) with Local API fallback,
+ * explicitly omitting private notification recipient `emails` fields.
+ */
+
 import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 

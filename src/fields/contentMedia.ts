@@ -1,3 +1,8 @@
+/**
+ * Reusable Payload field builders for `primaryMedia` (card/hero cover) and `detailMedia`
+ * (article/project page header & gallery) supporting both `media` uploads and external/public URLs.
+ */
+
 import type { Field } from 'payload'
 
 export type PrimaryMediaCollapsibleOptions = {

@@ -1,3 +1,5 @@
+/** Conversation threading resolver matching `In-Reply-To` / `References` Message-IDs or deterministic subject+participant keys. */
+
 import crypto from 'node:crypto'
 import type { CollectionSlug, Payload, PayloadRequest, Where } from 'payload'
 

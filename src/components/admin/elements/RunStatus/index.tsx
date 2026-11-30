@@ -1,3 +1,5 @@
+/** Status dot, badge, and human-readable duration formatter shared by CI, Jobs, and Deployment views. */
+
 import { CircleCheckIcon, CircleSlashIcon, CircleXIcon, LoaderCircleIcon } from 'lucide-react'
 import React from 'react'
 

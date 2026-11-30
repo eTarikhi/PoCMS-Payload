@@ -1,3 +1,5 @@
+/** `unstable_cache`-backed readers for published article detail pages, slug lists, and uncached draft previews. */
+
 import { unstable_cache } from 'next/cache'
 
 import { mapArticleDetail, type ArticleDetail } from './article-mappers'

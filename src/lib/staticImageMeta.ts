@@ -1,3 +1,5 @@
+/** Path-traversal-safe scanner and dimension/WebP metadata extractor for static `/public/images/*` assets. */
+
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import type { CollectionBeforeChangeHook, CollectionBeforeValidateHook } from 'payload'

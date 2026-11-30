@@ -1,3 +1,5 @@
+/** Dashboard widget visualizing recent editorial publishing cadence. */
+
 import type { WidgetServerProps } from 'payload'
 import React from 'react'
 

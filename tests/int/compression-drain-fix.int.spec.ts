@@ -1,4 +1,7 @@
 // @vitest-environment node
+
+/** Regression tests verifying the Next.js Gzip `drain` listener patch and early stream-close error filter. */
+
 import fs from 'node:fs'
 import http from 'node:http'
 import { createRequire } from 'node:module'

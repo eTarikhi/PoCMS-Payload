@@ -1,3 +1,5 @@
+/** Custom list view for singleton collections (`about`), redirecting straight to the single document editor (or `/create` if empty). */
+
 import type { ListViewServerProps } from 'payload'
 import { redirect } from 'next/navigation'
 

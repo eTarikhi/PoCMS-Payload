@@ -1,3 +1,5 @@
+/** Dashboard widget reporting Google PageSpeed Insights & Core Web Vitals (CrUX + Lighthouse) for mobile and desktop. */
+
 import type { WidgetServerProps } from 'payload'
 import { ExternalLinkIcon } from 'lucide-react'
 import React, { Suspense } from 'react'

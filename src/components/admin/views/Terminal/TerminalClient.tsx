@@ -1,5 +1,7 @@
 'use client'
 
+/** Interactive `/admin/terminal` client for running allowlisted project CLI commands in local `development` mode. */
+
 import { toast } from '@payloadcms/ui'
 import { CopyIcon, EraserIcon, LoaderCircleIcon, PlayIcon, TerminalIcon } from 'lucide-react'
 import React, { useRef, useState } from 'react'

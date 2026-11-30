@@ -1,3 +1,5 @@
+/** Seed fixture builder for sample professional `experiences` entries. */
+
 import type { Experience } from '@/payload-types'
 
 export const experiencesData = (): Omit<

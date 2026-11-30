@@ -1,3 +1,5 @@
+/** Google PageSpeed Insights v5 & CrUX API client collecting Core Web Vitals and Lighthouse scores. */
+
 import { unstable_cache } from 'next/cache'
 
 import {

@@ -1,3 +1,8 @@
+/**
+ * `footer` Global storing copyright text, contact details, social profile links,
+ * and footer column content.
+ */
+
 import type { GlobalConfig } from 'payload'
 import { globalAccess, hiddenWithout } from '../access/roles'
 import { chromeAfterChange } from '../app/(frontend)/lib/hooks'

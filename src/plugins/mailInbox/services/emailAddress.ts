@@ -1,3 +1,5 @@
+/** Header-injection-safe RFC-5322 email address parser, formatter, and mailbox list splitter. */
+
 import crypto from 'node:crypto'
 
 import type { ParsedEmailAddress } from '../types'

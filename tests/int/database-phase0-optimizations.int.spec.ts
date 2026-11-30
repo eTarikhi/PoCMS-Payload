@@ -1,3 +1,5 @@
+/** Tests verifying Phase 0 database optimizations: keyset-paginated streaming backups and batched `inspectSequences` SQL. */
+
 import fs from 'node:fs'
 import path from 'node:path'
 

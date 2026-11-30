@@ -1,3 +1,5 @@
+/** `mail-webhook-events` idempotency ledger deduplicating Resend Svix webhook deliveries and tracking processing status. */
+
 import type { CollectionConfig } from 'payload'
 
 import { adminsOnly } from '@/access/roles'

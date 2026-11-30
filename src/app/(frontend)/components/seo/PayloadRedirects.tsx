@@ -1,3 +1,8 @@
+/**
+ * Server helper component checking Payload `redirects` rules for a route and triggering
+ * `permanentRedirect` (`308`/`301`) or `redirect` (`307`/`302`) when matched.
+ */
+
 import { notFound, permanentRedirect, redirect } from 'next/navigation'
 
 import { findCachedRedirect } from '@/app/(frontend)/lib/redirects'

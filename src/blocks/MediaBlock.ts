@@ -1,3 +1,8 @@
+/**
+ * Lexical rich-text `MediaBlock` schema supporting uploaded `media` items or static/external image URLs
+ * with configurable width presets, aspect ratios, alignment, and captions.
+ */
+
 import type { Block, Field } from 'payload'
 
 /**

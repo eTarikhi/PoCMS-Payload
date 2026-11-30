@@ -1,3 +1,5 @@
+/** Helpers resolving localized collection labels and formatted `/admin/collections/...` URLs. */
+
 import type { CollectionSlug, PayloadRequest } from 'payload'
 
 /** The admin URL of a collection list or document. */

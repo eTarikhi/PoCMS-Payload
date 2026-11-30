@@ -1,3 +1,5 @@
+/** UI tests for `GraphQLViewClient` depth selection, validation-failure reporting, empty-500 resilience, and `/create` guards. */
+
 import React from 'react'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'

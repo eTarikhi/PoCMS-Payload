@@ -1,3 +1,5 @@
+/** Tests verifying frontend `ThemeToggle` persistence, `ThemeInitScript`, and default dark-mode homepage behavior. */
+
 import React from 'react'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

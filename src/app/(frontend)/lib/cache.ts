@@ -1,3 +1,8 @@
+/**
+ * Tag-based Next.js `unstable_cache` wrappers for homepage portfolio content, site chrome,
+ * archive lists, and `custom-code` Global reads.
+ */
+
 import { unstable_cache } from 'next/cache'
 
 import { mapCustomCode } from './custom-code'

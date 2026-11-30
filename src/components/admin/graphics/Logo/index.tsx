@@ -1,3 +1,5 @@
+/** Full PoCMS wordmark logo registered at `admin.components.graphics.Logo` (sign-in screen). */
+
 import React from 'react'
 
 /**

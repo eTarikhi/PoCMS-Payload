@@ -1,5 +1,7 @@
 'use client'
 
+/** Visual percentage bar list-table `Cell` component for numeric proficiency fields (`Skills.value`). */
+
 import type { DefaultCellComponentProps } from 'payload'
 import React from 'react'
 

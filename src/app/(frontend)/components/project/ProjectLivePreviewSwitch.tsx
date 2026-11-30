@@ -1,5 +1,7 @@
 'use client'
 
+/** Renders `ProjectLayout` directly on published requests and lazy-loads `ProjectLivePreview` only in draft mode. */
+
 import dynamic from 'next/dynamic'
 import { type ReactNode, useSyncExternalStore } from 'react'
 

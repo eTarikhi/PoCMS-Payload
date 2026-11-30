@@ -1,3 +1,5 @@
+/** Dashboard widget summarizing PostgreSQL connection latency, database size, cache-hit ratio, and sequence health. */
+
 import Link from 'next/link'
 import type { WidgetServerProps } from 'payload'
 import React from 'react'

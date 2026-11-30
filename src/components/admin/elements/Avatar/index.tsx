@@ -1,5 +1,7 @@
 'use client'
 
+/** Scoped `acn:` Admin UI `Avatar` / `AvatarImage` / `AvatarFallback` primitives. */
+
 import * as React from 'react'
 import { Avatar as AvatarPrimitive } from '@base-ui/react/avatar'
 

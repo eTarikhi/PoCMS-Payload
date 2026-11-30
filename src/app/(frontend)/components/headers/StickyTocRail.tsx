@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Scroll-spy sticky desktop Table of Contents rail and collapsible mobile "Jump to section" drawer
+ * for long-form articles and project case studies.
+ */
+
 import { useEffect, useState } from 'react'
 
 import type { TocItem } from '@/app/(frontend)/lib/lexical'

@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Custom Lexical block editor UI for inline `MediaBlock` nodes inside rich-text fields, featuring
+ * live image preview, upload/URL source switching, and interactive width/alignment controls.
+ */
+
 import { useLexicalEditable } from '@payloadcms/richtext-lexical/lexical/react/useLexicalEditable'
 import { useBlockComponentContext } from '@payloadcms/richtext-lexical/client'
 import { RenderFields, useForm, useFormFields } from '@payloadcms/ui'

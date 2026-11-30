@@ -1,5 +1,7 @@
 'use client'
 
+/** Scoped `acn:` Admin UI two-state `Toggle` button primitive built on `@base-ui/react/toggle`. */
+
 import { Toggle as TogglePrimitive } from '@base-ui/react/toggle'
 import { cva, type VariantProps } from 'class-variance-authority'
 

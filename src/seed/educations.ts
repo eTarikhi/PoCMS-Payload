@@ -1,3 +1,5 @@
+/** Seed fixture builder for sample `educations` timeline entries. */
+
 import type { Education } from '@/payload-types'
 
 export const educationsData = (): Omit<

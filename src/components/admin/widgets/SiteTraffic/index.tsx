@@ -1,3 +1,5 @@
+/** Dashboard widget rendering Vercel Web Analytics visitor/pageview sparklines and top routes. */
+
 import type { WidgetServerProps } from 'payload'
 import { ExternalLinkIcon } from 'lucide-react'
 import Link from 'next/link'

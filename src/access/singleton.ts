@@ -1,3 +1,8 @@
+/**
+ * Collection `create` access guard for single-document collections (such as `about`),
+ * allowing creation only while the collection has zero existing documents.
+ */
+
 import type { Access, CollectionSlug } from 'payload'
 
 import { can } from './permissions'

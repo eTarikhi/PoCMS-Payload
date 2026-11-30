@@ -1,5 +1,7 @@
 'use client'
 
+/** Scoped `acn:` Admin UI accessible form `Field`, `FieldLabel`, `FieldDescription`, and `FieldError` primitives. */
+
 import { useMemo } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 

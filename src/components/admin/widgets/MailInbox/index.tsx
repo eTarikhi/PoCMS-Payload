@@ -1,3 +1,5 @@
+/** Dashboard widget showing unread thread counts, Resend webhook health, and recent inbound messages. */
+
 import Link from 'next/link'
 import type { WidgetServerProps } from 'payload'
 import React from 'react'

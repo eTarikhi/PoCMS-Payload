@@ -1,3 +1,5 @@
+/** Collects Node.js, OS, Next.js, Payload, PostgreSQL pool/latency, and third-party integration status snapshots. */
+
 import { sql } from '@payloadcms/db-vercel-postgres'
 import fs from 'node:fs'
 import path from 'node:path'

@@ -1,4 +1,7 @@
 // @vitest-environment node
+
+/** Schema-level tests proving generated Admin GraphQL document queries pass all production validation rules at offered depths. */
+
 import { configToSchema } from '@payloadcms/graphql'
 import { GraphQL } from '@payloadcms/graphql/types'
 import type { ExecutionArgs, ValidationRule } from 'graphql'

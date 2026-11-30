@@ -1,3 +1,5 @@
+/** Capability-gated `GET /api/admin/system-info` endpoint returning runtime, memory, database, and integration diagnostics. */
+
 import type { Endpoint } from 'payload'
 
 import { hasCapability } from '@/access/permissions'

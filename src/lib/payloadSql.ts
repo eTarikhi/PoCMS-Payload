@@ -1,3 +1,5 @@
+/** Low-level SQL execution and identifier-quoting helpers bridging Payload’s Drizzle PostgreSQL client. */
+
 import type { Payload, PayloadRequest } from 'payload'
 
 export type RawSqlResult<T = Record<string, unknown>> = {

@@ -1,3 +1,5 @@
+/** Storage key and feature-flag constants (`ENABLE_FLOATING_THEME_TOGGLE`) governing frontend theme switching. */
+
 export const POCMS_THEME_STORAGE_KEY = 'pocms-theme'
 
 /**

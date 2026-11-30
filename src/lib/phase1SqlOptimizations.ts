@@ -1,3 +1,8 @@
+/**
+ * Phase 1 PostgreSQL schema optimizations: covering indexes for `*_texts` and `payload_locked_documents_rels`
+ * foreign keys, plus cleanup of redundant legacy indexes.
+ */
+
 import { quoteSqlIdent } from './payloadSql'
 
 export const TEXTS_TABLES = [

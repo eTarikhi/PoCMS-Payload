@@ -1,5 +1,7 @@
 'use client'
 
+/** React hook closing `<details>` popovers automatically on outside click or `Escape` key press. */
+
 import { type RefObject, useEffect } from 'react'
 
 /** Closes a native <details> menu on Escape (focus back on its summary) and on outside clicks. */

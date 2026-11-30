@@ -1,3 +1,8 @@
+/**
+ * `/articles/[slug]` detail Server Component page handling static param generation, SEO/OG metadata,
+ * CMS redirects, draft Live Preview switching, and full Lexical article rendering.
+ */
+
 import '@/app/(frontend)/styles/article.css'
 
 import type { Metadata } from 'next'

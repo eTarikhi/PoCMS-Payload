@@ -1,3 +1,5 @@
+/** Cross-platform Playwright browser resolver falling back cleanly to local Chrome/Edge binaries when Playwright CDN is unreachable. */
+
 import fs from 'node:fs'
 import path from 'node:path'
 

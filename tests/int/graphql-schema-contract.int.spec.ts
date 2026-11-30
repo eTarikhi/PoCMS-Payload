@@ -1,4 +1,7 @@
 // @vitest-environment node
+
+/** Schema contract tests pinning generated `schema.graphql` types, enums, and root operations expected by the application. */
+
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 

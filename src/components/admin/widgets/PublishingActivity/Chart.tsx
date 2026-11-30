@@ -1,5 +1,7 @@
 'use client'
 
+/** Interactive stacked bar chart of published/updated content activity with selectable time ranges. */
+
 import { ArrowUpRightIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import Link from 'next/link'
 import React, { useRef, useState } from 'react'

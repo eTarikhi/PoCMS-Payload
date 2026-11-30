@@ -1,3 +1,5 @@
+/** Compact Dashboard summary widget for runtime versions, memory usage, and configured external integrations. */
+
 import Link from 'next/link'
 import type { WidgetServerProps } from 'payload'
 import React from 'react'

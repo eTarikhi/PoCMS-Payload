@@ -1,3 +1,5 @@
+/** Vercel REST API client fetching deployment history and Web Analytics traffic series (`VERCEL_TOKEN`, `VERCEL_PROJECT_ID`). */
+
 import { fetchJSON, type IntegrationResult, missingEnv, settle } from './result'
 
 /**

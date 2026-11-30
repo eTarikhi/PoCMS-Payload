@@ -1,3 +1,5 @@
+/** Pure URL and case-study eligibility helpers (`hasProjectPage`, `projectPagePath`, `PROJECTS_HUB_PATH`). */
+
 import { hasLexicalContent } from './lexical'
 
 /**

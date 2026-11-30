@@ -1,3 +1,5 @@
+/** Scoped `acn:` Admin UI text `Input` primitive built on `@base-ui/react/input`. */
+
 import * as React from 'react'
 import { Input as InputPrimitive } from '@base-ui/react/input'
 

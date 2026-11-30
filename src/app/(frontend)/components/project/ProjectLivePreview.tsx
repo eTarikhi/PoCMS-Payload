@@ -1,5 +1,7 @@
 'use client'
 
+/** Client live-preview adapter binding Payload Admin form state changes directly into `ProjectLayout`. */
+
 import { useLivePreview } from '@payloadcms/live-preview-react'
 import type { ReactNode } from 'react'
 

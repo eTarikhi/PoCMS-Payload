@@ -1,3 +1,5 @@
+/** Dashboard widget auditing editorial quality (missing SEO descriptions, missing alt text, broken/looping redirects, stale drafts). */
+
 import type { CollectionSlug, WidgetServerProps, Where } from 'payload'
 import { CircleAlertIcon, CircleCheckIcon } from 'lucide-react'
 import Link from 'next/link'

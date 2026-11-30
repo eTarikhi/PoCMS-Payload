@@ -1,3 +1,5 @@
+/** Seed fixture builder for the `header` Global (hero profile + Header Studio defaults). */
+
 import type { Header } from '@/payload-types'
 
 export const headerData = (

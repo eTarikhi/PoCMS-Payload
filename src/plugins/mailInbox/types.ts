@@ -1,3 +1,5 @@
+/** Shared TypeScript DTOs, plugin options, and folder/telemetry interfaces for `mailInboxPlugin`. */
+
 import type { CollectionConfig } from 'payload'
 
 import type { MailDeliveryStatus, MailDirection, MailFolder } from './constants'

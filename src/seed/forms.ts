@@ -1,3 +1,5 @@
+/** Seed definitions for the default `Contact` and `Request CV` `@payloadcms/plugin-form-builder` forms. */
+
 import type { RequiredDataFromCollectionSlug } from 'payload'
 
 import {

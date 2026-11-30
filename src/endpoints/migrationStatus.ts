@@ -1,3 +1,5 @@
+/** Admin endpoint (`GET /api/dev/migration-status`) reporting applied vs. pending PostgreSQL migrations. */
+
 import type { Endpoint } from 'payload'
 
 import { hasCapability } from '@/access/permissions'

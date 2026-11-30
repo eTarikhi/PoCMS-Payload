@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Interactive `/admin/database` console client: 7-tab workspace covering Vitals, Tables & Indexes,
+ * Backups & Cloud Vault, Transactional Restore, Advisor & Read-Only SQL Inspector, Codegen, and Neon Serverless controls.
+ */
+
 import { toast } from '@payloadcms/ui'
 import {
   ActivityIcon,

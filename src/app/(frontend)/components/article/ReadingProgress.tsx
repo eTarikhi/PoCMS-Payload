@@ -1,5 +1,7 @@
 'use client'
 
+/** Fixed top scroll-progress indicator tracking how far the reader has progressed through an article. */
+
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 
 // Thin amber bar at the top of the article that shows how far the reader has scrolled (article page spec §5.2).

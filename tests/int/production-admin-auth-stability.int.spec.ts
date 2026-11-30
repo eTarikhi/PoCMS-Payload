@@ -1,4 +1,7 @@
 // @vitest-environment node
+
+/** Regression tests for `resilientJwtStrategy` duplicate-cookie handling, login grace window, and custom Admin `<Link prefetch={false}>` hygiene. */
+
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'

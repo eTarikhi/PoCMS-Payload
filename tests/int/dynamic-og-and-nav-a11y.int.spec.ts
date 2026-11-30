@@ -1,3 +1,5 @@
+/** Tests covering mobile navbar accessibility, CI/Docker configuration alignment, and Playwright browser auto-detection. */
+
 import fs from 'node:fs'
 import path from 'node:path'
 

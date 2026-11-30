@@ -1,3 +1,8 @@
+/**
+ * Runtime Node.js patches preventing Next.js 16 `[Gzip]` `drain` `MaxListenersExceededWarning` leaks
+ * and silencing benign `The destination stream closed early.` logs on aborted client connections.
+ */
+
 import type { EventEmitter } from 'node:events'
 import http from 'node:http'
 import { Duplex } from 'node:stream'

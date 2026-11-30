@@ -1,5 +1,7 @@
 'use client'
 
+/** Global content-version retention analyzer and batch pruner panel inside `/admin/database`. */
+
 import { toast } from '@payloadcms/ui'
 import { PlayIcon, RefreshCwIcon, ShieldCheckIcon, Trash2Icon } from 'lucide-react'
 import React, { useCallback, useEffect, useState } from 'react'

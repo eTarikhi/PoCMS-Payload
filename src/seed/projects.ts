@@ -1,3 +1,5 @@
+/** Seed fixture builder for portfolio `projects` case studies and skill relationships. */
+
 import {
   buildLexicalDocument,
   lexicalBlockNode,

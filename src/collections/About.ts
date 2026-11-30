@@ -1,3 +1,8 @@
+/**
+ * `about` singleton-style collection defining the portfolio biography, headline,
+ * downloadable CV/resume settings, and portrait media.
+ */
+
 import type { CollectionConfig } from 'payload'
 import { homeSectionAfterChange, homeSectionAfterDelete } from '../app/(frontend)/lib/hooks'
 import { contentAccess, hiddenWithout } from '../access/roles'

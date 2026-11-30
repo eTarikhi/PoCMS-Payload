@@ -1,3 +1,5 @@
+/** Server view (`JobsView` at `/admin/jobs`) gated by the `manageJobs` role capability. */
+
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { Gutter, SetStepNav } from '@payloadcms/ui'
 import { notFound, redirect } from 'next/navigation'

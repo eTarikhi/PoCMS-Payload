@@ -1,3 +1,5 @@
+/** Client-safe TypeScript models and `mapPublicForm()` sanitizer for `@payloadcms/plugin-form-builder` forms. */
+
 import type { Article, Form, Project } from '@/payload-types'
 
 import { articlePagePath } from './article-page'

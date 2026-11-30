@@ -1,5 +1,7 @@
 'use client'
 
+/** Sandboxed `<iframe sandbox="">` renderer for untrusted inbound HTML email bodies with remote-tracker blocking. */
+
 import React, { useMemo, useState } from 'react'
 
 import { Button } from '@/components/admin/elements/Button'

@@ -1,3 +1,8 @@
+/**
+ * Payload `afterChange` and `afterDelete` hooks firing granular Next.js `revalidateTag` / `revalidatePath`
+ * calls whenever published content or site chrome changes (skipping pure draft autosaves).
+ */
+
 import type {
   CollectionAfterChangeHook,
   CollectionAfterDeleteHook,

@@ -1,5 +1,7 @@
 'use client'
 
+/** Scoped `acn:` Admin UI anchored `Popover` primitives built on `@base-ui/react/popover`. */
+
 import * as React from 'react'
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 

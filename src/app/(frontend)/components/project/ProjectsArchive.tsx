@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Interactive `/projects` hub explorer with category tabs, search filtering,
+ * and showcase/compact card layout switching.
+ */
+
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 

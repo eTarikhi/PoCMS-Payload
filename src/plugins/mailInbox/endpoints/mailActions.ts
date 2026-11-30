@@ -1,3 +1,8 @@
+/**
+ * Authenticated `/api/mail/*` endpoints for thread listing, message hydration, outbound send/reply,
+ * star/read/folder/trash state updates, and label management.
+ */
+
 import { APIError, type CollectionSlug, type Endpoint } from 'payload'
 
 import { hasCapability } from '@/access/permissions'

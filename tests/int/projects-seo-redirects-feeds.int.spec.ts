@@ -1,3 +1,5 @@
+/** Tests covering `/projects` archive & detail mappers, JSON-LD SEO builders, `redirects` resolution, and RSS/sitemap feeds. */
+
 import React from 'react'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'

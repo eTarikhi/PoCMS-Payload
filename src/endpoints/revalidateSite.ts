@@ -1,3 +1,5 @@
+/** Admin endpoint (`POST /api/admin/revalidate`) triggering full or targeted Next.js `revalidateTag` / `revalidatePath` refreshes. */
+
 import { revalidateTag } from 'next/cache'
 import type { Endpoint } from 'payload'
 

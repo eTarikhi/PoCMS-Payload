@@ -1,3 +1,5 @@
+/** Typed HTTP client for Resend Outbound Email API and Resend Receiving (inbound message + attachment) endpoints. */
+
 import crypto from 'node:crypto'
 
 import { DEFAULT_MAX_ATTACHMENT_BYTES } from '../constants'

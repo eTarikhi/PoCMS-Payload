@@ -1,5 +1,7 @@
 'use client'
 
+/** Renders the selected Font Awesome icon preview and key inside the `Services` collection list table. */
+
 import type { DefaultCellComponentProps } from 'payload'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import React from 'react'

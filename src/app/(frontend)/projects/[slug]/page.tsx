@@ -1,3 +1,8 @@
+/**
+ * `/projects/[slug]` case-study Server Component page resolving published or draft project data,
+ * related skills, media galleries, JSON-LD metadata, and Live Preview support.
+ */
+
 import '@/app/(frontend)/styles/article.css'
 
 import type { Metadata } from 'next'

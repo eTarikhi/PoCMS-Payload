@@ -1,3 +1,5 @@
+/** Introspects Payload `SanitizedConfig` at runtime to catalog every project-owned custom Admin component and its consumers. */
+
 import type { Field, PayloadComponent, SanitizedConfig } from 'payload'
 
 /** The groups Payload's documentation uses for custom components. */

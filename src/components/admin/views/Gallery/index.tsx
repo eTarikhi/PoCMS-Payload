@@ -1,3 +1,5 @@
+/** Custom `/admin/gallery` view (`GalleryView`) combining live component specimens with the config-driven component registry. */
+
 import type { AdminViewServerProps } from 'payload'
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { Gutter, SetStepNav } from '@payloadcms/ui'

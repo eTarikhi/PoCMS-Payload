@@ -1,3 +1,8 @@
+/**
+ * Dynamic `/sitemap.xml` metadata route listing canonical URLs and last-modified timestamps
+ * for the homepage, `/articles`, `/projects`, `/contact`, and all published detail pages.
+ */
+
 import type { MetadataRoute } from 'next'
 
 import { getCachedFeedSourceDocs } from '@/app/(frontend)/lib/feed-cache'

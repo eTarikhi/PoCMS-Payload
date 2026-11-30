@@ -1,4 +1,7 @@
 // @vitest-environment node
+
+/** Contract tests validating all 16 `PERSISTED_QUERY_REGISTRY` documents against `schema.graphql`, variable bounds, and `/api/fgql` guardrails. */
+
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 

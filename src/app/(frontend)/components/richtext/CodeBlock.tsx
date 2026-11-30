@@ -1,3 +1,8 @@
+/**
+ * Server-rendered syntax-highlighted code block using Shiki dual-theme tokens, line numbers,
+ * highlighted lines, filename header, and one-click `CopyCodeButton`.
+ */
+
 import {
   type HighlightedCodeLine,
   LANGUAGE_LABELS,

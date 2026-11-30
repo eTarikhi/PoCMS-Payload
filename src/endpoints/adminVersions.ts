@@ -1,3 +1,8 @@
+/**
+ * Custom Admin endpoints (`/api/admin/versions/*`) inspecting and pruning historical document versions
+ * on `articles` and `projects` according to retention policies.
+ */
+
 import type { Endpoint } from 'payload'
 
 import { can, hasCapability } from '@/access/permissions'

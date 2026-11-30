@@ -1,5 +1,7 @@
 'use client'
 
+/** Dynamic lazy wrapper for `ServiceIconPicker` on `Services.icon`. */
+
 import dynamic from 'next/dynamic'
 
 /**

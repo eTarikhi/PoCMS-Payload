@@ -1,3 +1,5 @@
+/** Assembles the complete `/admin/database` telemetry snapshot (vitals, tables, indexes, sequences, advisor, cloud vault, providers). */
+
 import type { Payload } from 'payload'
 
 import { collectDatabaseAdvisorReport } from './core/advisor'

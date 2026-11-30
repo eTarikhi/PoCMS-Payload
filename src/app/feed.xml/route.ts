@@ -1,3 +1,5 @@
+/** `GET /feed.xml` route handler generating the RSS 2.0 XML feed of published articles and projects. */
+
 import { getCachedFeedSourceDocs } from '@/app/(frontend)/lib/feed-cache'
 import { buildRssFeedXml } from '@/app/(frontend)/lib/feeds'
 import { DEFAULT_SITE_SETTINGS, mapSiteSettings } from '@/app/(frontend)/lib/mappers'

@@ -1,3 +1,5 @@
+/** Outbound email workflow sending composed/reply messages through Resend API with RFC-5322 threading headers. */
+
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import type { CollectionSlug, Payload, PayloadRequest, WorkflowConfig } from 'payload'

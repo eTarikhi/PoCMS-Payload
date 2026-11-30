@@ -1,3 +1,5 @@
+/** End-to-end unit/integration suite for `mailInboxPlugin`: Svix webhook verification, MIME sanitization, threading, cold-body storage, and UI. */
+
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'

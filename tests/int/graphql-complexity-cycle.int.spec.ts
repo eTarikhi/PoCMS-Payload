@@ -1,4 +1,7 @@
 // @vitest-environment node
+
+/** Adversarial GraphQL tests verifying fragment memoization, cyclic-spread rejection, and bounded selection traversal work. */
+
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 

@@ -1,4 +1,7 @@
 // @vitest-environment node
+
+/** Tests verifying patched `@payloadcms/next` GraphQL error handling returns structured JSON errors instead of empty 500 bodies and handles polymorphic joins. */
+
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 

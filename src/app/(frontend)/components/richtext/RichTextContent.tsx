@@ -1,3 +1,8 @@
+/**
+ * Primary Lexical AST-to-React renderer for Articles and Projects, handling headings (with TOC anchor IDs),
+ * lists, tables, internal document links, inline formatting, and all custom case-study blocks.
+ */
+
 import type { DefaultNodeTypes, SerializedBlockNode } from '@payloadcms/richtext-lexical'
 import {
   type JSXConvertersFunction,

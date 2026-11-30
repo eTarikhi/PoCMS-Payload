@@ -1,3 +1,8 @@
+/**
+ * Maps raw Payload `Project` documents into `ProjectDetail` view models including gallery slides,
+ * tech-stack skill tags, TOC headings, and Header Studio presentation settings.
+ */
+
 import type { Project } from '@/payload-types'
 
 import { formatReadTime } from './format'

@@ -1,5 +1,7 @@
 'use client'
 
+/** TanStack Table v9 client table powering collection list views with sorting, column visibility, bulk selection, and row actions. */
+
 import type { Column } from 'payload'
 import { useSelection } from '@payloadcms/ui'
 import {

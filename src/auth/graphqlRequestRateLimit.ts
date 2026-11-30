@@ -1,3 +1,8 @@
+/**
+ * Per-principal token-bucket rate limiter for authenticated `/api/graphql` requests,
+ * bounding burst traffic per user/IP with bounded identity-map eviction.
+ */
+
 import { headersWithCors, type PayloadRequest, type SanitizedConfig } from 'payload'
 
 /** Per-Node-process GraphQL allowance: 120-request burst, refilled over 60 seconds. */

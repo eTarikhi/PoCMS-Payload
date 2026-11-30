@@ -1,3 +1,8 @@
+/**
+ * Configures `@payloadcms/plugin-seo` and `@payloadcms/plugin-redirects` with custom title/URL generators,
+ * RBAC access rules, and Next.js redirect cache invalidation hooks.
+ */
+
 import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import type { Plugin } from 'payload'

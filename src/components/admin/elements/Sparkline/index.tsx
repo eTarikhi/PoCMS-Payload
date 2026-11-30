@@ -1,3 +1,5 @@
+/** Lightweight zero-dependency inline SVG trendline sparkline for Admin telemetry widgets. */
+
 import React from 'react'
 
 import { cn } from '@/components/admin/utilities/cn'

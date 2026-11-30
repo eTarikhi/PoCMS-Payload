@@ -1,3 +1,8 @@
+/**
+ * Server Component wrapper that pre-highlights every tab in a Lexical `CodeTabs` block with Shiki
+ * before passing serializable token lines to `CodeTabsClient`.
+ */
+
 import { LANGUAGE_LABELS, tokenizeCodeLines } from '@/app/(frontend)/lib/shiki'
 
 import { CodeTabsClient, type PreparedCodeTab } from './CodeTabsClient'

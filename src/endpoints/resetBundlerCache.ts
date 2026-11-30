@@ -1,3 +1,5 @@
+/** Development maintenance endpoint (`POST /api/dev/reset-bundler-cache`) clearing `.next/cache` artifacts. */
+
 import type { Endpoint } from 'payload'
 import fs from 'node:fs/promises'
 import path from 'node:path'

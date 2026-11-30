@@ -1,5 +1,7 @@
 'use client'
 
+/** Scoped `acn:` Admin UI `InputGroup` primitive for pairing inputs with leading/trailing icons or buttons. */
+
 import * as React from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 

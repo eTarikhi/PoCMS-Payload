@@ -1,3 +1,5 @@
+/** Master idempotent database seed orchestrator populating media, globals, portfolio collections, and default forms. */
+
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import type { File, Payload, PayloadRequest } from 'payload'

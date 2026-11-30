@@ -1,5 +1,7 @@
 'use client'
 
+/** Accessible radio-style visual option tile selector used in Admin configuration panels. */
+
 import type { SelectFieldClientProps } from 'payload'
 import { FieldDescription, FieldError, useField } from '@payloadcms/ui'
 import React, { useId } from 'react'

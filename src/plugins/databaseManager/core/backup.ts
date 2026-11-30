@@ -1,3 +1,8 @@
+/**
+ * Constant-memory keyset-paginated (`500`-row cursor) logical PostgreSQL backup engine
+ * supporting `.sql`, `.ndjson`, `.json`, and `.csv` exports plus AES-256-GCM Vercel Blob vault storage.
+ */
+
 import {
   BlobAccessError,
   del as vercelBlobDel,

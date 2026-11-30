@@ -1,3 +1,5 @@
+/** Development-only endpoint (`POST /api/dev/restart`) touching `next.config.ts` to trigger a clean dev-server reload. */
+
 import type { Endpoint } from 'payload'
 import fs from 'node:fs/promises'
 import path from 'node:path'

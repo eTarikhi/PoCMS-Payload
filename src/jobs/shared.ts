@@ -1,3 +1,8 @@
+/**
+ * Isomorphic TypeScript contracts (`JobRunState`, `AdminJobRow`, `JobsSnapshot`) shared between
+ * `src/jobs/config.ts`, `/api/admin/jobs`, and the `/admin/jobs` client UI.
+ */
+
 import type { RunTone } from '@/components/admin/elements/RunStatus'
 
 /**

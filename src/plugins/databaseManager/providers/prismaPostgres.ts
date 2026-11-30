@@ -1,3 +1,5 @@
+/** Tier-2 provider adapter detecting Prisma Postgres environments and surfacing capability status. */
+
 import { fetchJSON, settle } from '@/integrations/result'
 
 import type {

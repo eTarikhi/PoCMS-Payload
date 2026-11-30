@@ -1,3 +1,5 @@
+/** Dynamic `/robots.txt` metadata route respecting indexing flags configured in `SiteSettings`. */
+
 import type { MetadataRoute } from 'next'
 
 import { getCachedSiteChrome } from '@/app/(frontend)/lib/cache'

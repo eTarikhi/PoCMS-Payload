@@ -1,3 +1,5 @@
+/** `beforeListTable` matrix on the `roles` collection summarizing each role’s effective collection, global, and tool permissions. */
+
 import type { BeforeListTableServerProps } from 'payload'
 import React from 'react'
 

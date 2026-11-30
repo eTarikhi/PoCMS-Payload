@@ -1,3 +1,8 @@
+/**
+ * Frontend renderer for inline Lexical `MediaBlock` figures, applying width, alignment,
+ * aspect-ratio framing, LQIP blur placeholders, and captions.
+ */
+
 import Image from 'next/image'
 import React from 'react'
 

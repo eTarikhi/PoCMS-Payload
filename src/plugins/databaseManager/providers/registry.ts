@@ -1,3 +1,5 @@
+/** Registry resolving active Tier-2 cloud Postgres provider adapters (`neon`, `supabase`, `prisma-postgres`). */
+
 import type {
   ConnectionDiagnostics,
   ProviderSlug,

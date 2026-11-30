@@ -1,4 +1,7 @@
 // @vitest-environment node
+
+/** Unit and integration tests for `/og` dynamic Open Graph card URL generation, robots/sitemap rules, and SEO mappers. */
+
 import { describe, expect, it } from 'vitest'
 
 import { mapArticleDetail } from '@/app/(frontend)/lib/article-mappers'

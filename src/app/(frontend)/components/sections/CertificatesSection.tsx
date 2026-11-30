@@ -1,3 +1,5 @@
+/** Homepage `#certificates` section with modal/lightbox preview and external credential verification links. */
+
 import Image from 'next/image'
 import Link from 'next/link'
 

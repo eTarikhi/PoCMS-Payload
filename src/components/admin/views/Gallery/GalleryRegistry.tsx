@@ -1,3 +1,5 @@
+/** Filterable table on `/admin/gallery` listing every custom component path registered in the live Payload config. */
+
 import React from 'react'
 
 import { Badge } from '@/components/admin/elements/Badge'

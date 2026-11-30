@@ -1,4 +1,7 @@
 // @vitest-environment node
+
+/** Tests verifying `resolvePostgresPoolOptions`, Neon pooled/unpooled host detection, and `sslmode` normalization. */
+
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'

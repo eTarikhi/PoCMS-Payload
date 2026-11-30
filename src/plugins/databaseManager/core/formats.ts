@@ -1,3 +1,5 @@
+/** Serializers, PII redactors, and portable `pg_dump`-compatible SQL statement parsers for logical backups & restores. */
+
 import {
   LOGICAL_BACKUP_FORMAT,
   NDJSON_BACKUP_FORMAT,

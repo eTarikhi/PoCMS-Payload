@@ -1,3 +1,8 @@
+/**
+ * Read-only SQL Inspector runner executing single `SELECT`/`EXPLAIN`/`SHOW` statements inside a
+ * `BEGIN READ ONLY ... ROLLBACK` transaction with timeout caps and automatic secret-column redaction.
+ */
+
 import type { Payload } from 'payload'
 
 import type { ReadOnlyQueryResult } from '../shared'

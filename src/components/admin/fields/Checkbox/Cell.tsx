@@ -1,5 +1,7 @@
 'use client'
 
+/** Custom list-table `Cell` component (`BooleanCell`) attached automatically to checkbox fields by `adminUIPlugin`. */
+
 import type { DefaultCellComponentProps } from 'payload'
 import { CheckIcon } from 'lucide-react'
 import React from 'react'

@@ -1,3 +1,5 @@
+/** Pure URL and content-presence helpers (`hasArticlePage`, `articlePagePath`, `ARTICLES_HUB_PATH`) for articles. */
+
 import { hasLexicalContent } from './lexical'
 
 /**

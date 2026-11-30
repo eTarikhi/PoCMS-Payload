@@ -1,3 +1,5 @@
+/** Dashboard widget showing access-aware document counts and quick links across portfolio collections. */
+
 import type { CollectionSlug, WidgetServerProps } from 'payload'
 import { ArrowUpRightIcon } from 'lucide-react'
 import Link from 'next/link'

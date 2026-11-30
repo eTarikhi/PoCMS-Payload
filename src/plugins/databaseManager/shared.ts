@@ -1,3 +1,8 @@
+/**
+ * Isomorphic DTOs, host-classification helpers (`extractNeonEndpointIdFromHost`), and backup/restore types
+ * shared between Database Manager server modules and `DatabaseClient.tsx`.
+ */
+
 import type { RunTone } from '@/components/admin/elements/RunStatus'
 import type { IntegrationResult } from '@/integrations/result'
 

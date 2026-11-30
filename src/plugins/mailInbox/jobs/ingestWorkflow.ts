@@ -1,3 +1,8 @@
+/**
+ * Inbound email ingestion workflow fetching full MIME content & attachments from Resend Receiving API,
+ * sanitizing HTML, resolving conversation threads, and storing body payloads.
+ */
+
 import type { CollectionSlug, Payload, PayloadRequest, WorkflowConfig } from 'payload'
 
 import {

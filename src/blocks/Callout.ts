@@ -1,3 +1,8 @@
+/**
+ * Lexical rich-text `Callout` block schema (`info`, `tip`, `warning`, `danger`) for editorial
+ * notes and admonitions inside Articles and Projects.
+ */
+
 import type { Block } from 'payload'
 
 export const CALLOUT_VARIANTS = [

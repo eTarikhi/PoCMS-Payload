@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Client pathname-aware injector applying route-scoped `<head>` tags, styles, and scripts
+ * from the `custom-code` Global across soft App Router navigations.
+ */
+
 import { usePathname } from 'next/navigation'
 import React, { useEffect, useRef, useSyncExternalStore } from 'react'
 

@@ -1,3 +1,5 @@
+/** Dashboard widget streaming recent `audit-logs` mutations with actor attribution and deep links. */
+
 import type { CollectionSlug, Where, WidgetServerProps } from 'payload'
 import Link from 'next/link'
 import React from 'react'

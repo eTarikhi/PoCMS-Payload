@@ -1,3 +1,5 @@
+/** Root custom Admin provider (`admin.components.providers`) loading Inter font and scoped Admin stylesheets. */
+
 import type { ReactNode } from 'react'
 
 // Inter (ADR 0003), self-hosted from npm: no request to Google at build or run time.

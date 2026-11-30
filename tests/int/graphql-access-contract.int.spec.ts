@@ -1,4 +1,7 @@
 // @vitest-environment node
+
+/** Contract tests verifying Payload GraphQL collection/global access policies and restricted-field boundaries. */
+
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 

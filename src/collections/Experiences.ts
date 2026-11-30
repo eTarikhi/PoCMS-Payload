@@ -1,3 +1,8 @@
+/**
+ * `experiences` orderable collection storing work history roles, companies, timelines,
+ * and achievement summaries for the resume/experience timeline.
+ */
+
 import { contentAccess, hiddenWithout } from '@/access/roles'
 import type { CollectionConfig } from 'payload'
 import { homeSectionAfterChange, homeSectionAfterDelete } from '../app/(frontend)/lib/hooks'

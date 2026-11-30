@@ -1,3 +1,8 @@
+/**
+ * Shared page-shell layout for `/articles/[slug]`, coordinating Header Studio detail headers,
+ * reading progress bar, sticky/mobile Table of Contents, cover/gallery media, and footer navigation.
+ */
+
 import Link from 'next/link'
 
 import { ARTICLES_HUB_PATH } from '@/app/(frontend)/lib/article-page'

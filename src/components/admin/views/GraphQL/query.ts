@@ -1,3 +1,8 @@
+/**
+ * Builds depth-0..5 GraphQL document/global queries directly from Payload’s compiled `GraphQLSchema`
+ * and pre-validates each depth against production complexity, nesting, and list-limit rules.
+ */
+
 import { configToSchema } from '@payloadcms/graphql'
 import { GraphQL } from '@payloadcms/graphql/types'
 import type { Payload, SanitizedCollectionConfig, SanitizedGlobalConfig } from 'payload'

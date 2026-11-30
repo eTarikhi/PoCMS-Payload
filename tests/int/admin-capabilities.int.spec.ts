@@ -1,3 +1,5 @@
+/** Integration tests verifying RBAC role capability resolution (`computePermissions`), endpoint guards, and Admin nav visibility. */
+
 import fs from 'node:fs'
 import path from 'node:path'
 import React from 'react'

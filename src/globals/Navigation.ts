@@ -1,3 +1,8 @@
+/**
+ * `navigation` Global defining header navigation items, anchor/route targets,
+ * and call-to-action links across desktop and mobile menus.
+ */
+
 import type { GlobalConfig } from 'payload'
 
 import { globalAccess, hiddenWithout } from '../access/roles'

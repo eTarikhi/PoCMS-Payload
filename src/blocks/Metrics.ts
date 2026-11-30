@@ -1,3 +1,8 @@
+/**
+ * Lexical rich-text `Metrics` block schema for showcasing key project/engineering KPIs
+ * (value, label, delta, context) in a structured card grid.
+ */
+
 import type { Block } from 'payload'
 
 export const MetricsBlock: Block = {

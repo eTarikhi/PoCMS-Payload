@@ -1,3 +1,8 @@
+/**
+ * `/contact` page rendering CMS-managed `@payloadcms/plugin-form-builder` forms (Contact & Request CV)
+ * inside the public site chrome.
+ */
+
 import '@/app/(frontend)/styles/article.css'
 
 import type { Metadata } from 'next'

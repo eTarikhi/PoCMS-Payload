@@ -1,3 +1,5 @@
+/** Server view (`SystemView` at `/admin/system`) gated by `viewSystem` and collecting live system & integration telemetry. */
+
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { Gutter, SetStepNav } from '@payloadcms/ui'
 import { notFound, redirect } from 'next/navigation'

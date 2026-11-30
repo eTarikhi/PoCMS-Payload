@@ -1,3 +1,5 @@
+/** Seed fixture builder for the `site-settings` Global. */
+
 import type { Media, SiteSetting } from '@/payload-types'
 
 export const siteSettingsData = (

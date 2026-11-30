@@ -1,5 +1,7 @@
 'use client'
 
+/** Client-only Suspense wrapper showing SSR bar placeholders until `Chart.tsx` hydrates. */
+
 import React, { lazy, Suspense, type ReactNode, useSyncExternalStore } from 'react'
 
 import type { PublishingPoint } from './data'

@@ -1,3 +1,5 @@
+/** `unstable_cache`-backed readers for published project case studies, static slugs, and draft previews. */
+
 import { unstable_cache } from 'next/cache'
 
 import { fetchProjectBySlug, fetchPublishedProjectSlugs } from './payload-source'

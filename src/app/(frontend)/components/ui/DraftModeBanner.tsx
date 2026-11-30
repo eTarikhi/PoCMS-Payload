@@ -1,3 +1,5 @@
+/** Floating preview bar shown during Next.js `draftMode`, allowing editors to exit draft preview cleanly. */
+
 type DraftModeBannerProps = {
   currentPath: string
 }

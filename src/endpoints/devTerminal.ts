@@ -1,3 +1,8 @@
+/**
+ * Development-only (`NODE_ENV === "development"`) `POST /api/dev/terminal` endpoint executing
+ * strictly allowlisted repository commands for `useTerminal`-authorized administrators.
+ */
+
 import { spawn } from 'node:child_process'
 import path from 'node:path'
 import type { Endpoint } from 'payload'

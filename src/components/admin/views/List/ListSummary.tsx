@@ -1,3 +1,5 @@
+/** `beforeListTable` Server Component displaying access-controlled collection status KPIs above list tables. */
+
 import type { BeforeListTableServerProps, CollectionSlug } from 'payload'
 import React from 'react'
 

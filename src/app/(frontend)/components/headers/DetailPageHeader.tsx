@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Configurable Header Studio detail header for `/articles/[slug]` and `/projects/[slug]`
+ * (split-cover, centered, or minimal styles with metadata badges and external project links).
+ */
+
 import Link from 'next/link'
 import { useRef, useState, type PointerEvent } from 'react'
 

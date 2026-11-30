@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Lightweight header search trigger (`CommandMenuTrigger`) and global single-key navigation listener
+ * (`Ctrl+K`, `/`, `?`, `G then ...`) that loads `Menu.tsx` on first interaction.
+ */
+
 import { useConfig, useEntityVisibility } from '@payloadcms/ui'
 import { SearchIcon } from 'lucide-react'
 import dynamic from 'next/dynamic'

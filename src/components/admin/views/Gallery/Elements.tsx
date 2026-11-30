@@ -1,5 +1,7 @@
 'use client'
 
+/** Interactive showcase of every `src/components/admin/elements/*` UI primitive rendered on `/admin/gallery`. */
+
 import { Drawer, useModal } from '@payloadcms/ui'
 import {
   Check,

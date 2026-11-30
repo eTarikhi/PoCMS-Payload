@@ -1,3 +1,5 @@
+/** Scoped `acn:` Admin UI animated loading `Skeleton` placeholder. */
+
 import { cn } from '@/components/admin/utilities/cn'
 
 function Skeleton({ className, ...props }: React.ComponentProps<'div'>) {

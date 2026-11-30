@@ -1,3 +1,8 @@
+/**
+ * Configures Payload’s native `jobs` queue (`payload-jobs`), registering scheduled maintenance tasks
+ * (audit-log pruning, version retention, Mail Inbox workflows) and building live queue snapshots.
+ */
+
 import { revalidatePath, revalidateTag } from 'next/cache'
 import type { JobsConfig, Payload } from 'payload'
 

@@ -1,3 +1,8 @@
+/**
+ * Full case-study layout for `/projects/[slug]`, presenting project metadata, live/repo links,
+ * related `skills` badges, media gallery, sticky TOC, and Lexical body blocks.
+ */
+
 import Link from 'next/link'
 
 import { DEFAULT_HEADER_STUDIO, DEFAULT_SITE_SETTINGS } from '@/app/(frontend)/lib/mappers'

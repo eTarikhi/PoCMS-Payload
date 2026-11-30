@@ -1,3 +1,5 @@
+/** Server component entry (`GraphQLDocumentView`) building schema-derived queries for the active collection or global. */
+
 import type { DocumentViewServerProps } from 'payload'
 import React from 'react'
 

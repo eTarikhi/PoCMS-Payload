@@ -1,3 +1,8 @@
+/**
+ * Transforms raw Payload `Article` documents into normalized `ArticleDetail` view models
+ * (cover/gallery slides, TOC headings, reading time, SEO overrides, and Header Studio config).
+ */
+
 import type { Article } from '@/payload-types'
 
 import { hasArticlePage, splitArticleBody } from './article-page'

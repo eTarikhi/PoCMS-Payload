@@ -1,5 +1,7 @@
 'use client'
 
+/** Scoped `acn:` Admin UI `DropdownMenu` primitives built on `@base-ui/react/menu`. */
+
 import * as React from 'react'
 import { Menu as MenuPrimitive } from '@base-ui/react/menu'
 import { ChevronRightIcon, CheckIcon } from 'lucide-react'

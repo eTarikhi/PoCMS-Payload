@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Client wrapper subscribing to `@payloadcms/live-preview-react` `useLivePreview` so edits in
+ * the Payload Admin iframe update the rendered `ArticleLayout` in real time.
+ */
+
 import { useLivePreview } from '@payloadcms/live-preview-react'
 import type { ReactNode } from 'react'
 

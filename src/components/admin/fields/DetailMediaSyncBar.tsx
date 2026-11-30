@@ -1,5 +1,7 @@
 'use client'
 
+/** Editorial helper bar inside `Articles` and `Projects` allowing one-click copying of `primaryMedia` into `detailMedia`. */
+
 import { toast, useForm, useFormFields } from '@payloadcms/ui'
 import React from 'react'
 

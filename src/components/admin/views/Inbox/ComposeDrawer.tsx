@@ -1,5 +1,7 @@
 'use client'
 
+/** Slide-over email composer and reply drawer inside `/admin/inbox` with sender identity selection and attachment support. */
+
 import { toast } from '@payloadcms/ui'
 import { LoaderCircleIcon, PaperclipIcon, SendIcon, SaveIcon, XIcon } from 'lucide-react'
 import React, { useRef, useState } from 'react'

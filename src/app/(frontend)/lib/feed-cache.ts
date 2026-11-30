@@ -1,3 +1,5 @@
+/** Cached data loader supplying published articles, projects, and site settings to `/sitemap.xml`, `/robots.txt`, and `/feed.xml`. */
+
 import { unstable_cache } from 'next/cache'
 
 import { fetchFeedSourceDocs } from './payload-source'

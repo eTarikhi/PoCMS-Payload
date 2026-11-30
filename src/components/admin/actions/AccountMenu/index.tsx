@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Header account dropdown (`admin.components.actions`) displaying the signed-in user avatar, role summary,
+ * account profile link, keyboard-shortcut preferences, and log-out action.
+ */
+
 import { useAuth, useConfig } from '@payloadcms/ui'
 import { LogOutIcon, UserRoundCogIcon } from 'lucide-react'
 import React, { useRef } from 'react'

@@ -1,3 +1,8 @@
+/**
+ * Configures `@payloadcms/plugin-form-builder` (`forms` and `form-submissions`) with RBAC rules,
+ * cache invalidation hooks, and automatic bridging of website submissions into the Admin Mail Inbox.
+ */
+
 import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 
 type BeforeEmailFn = NonNullable<

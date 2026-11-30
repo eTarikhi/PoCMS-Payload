@@ -1,3 +1,5 @@
+/** `clsx` + `tailwind-merge` class-name combiner for `acn:`-prefixed Tailwind CSS v4 Admin components. */
+
 import { clsx, type ClassValue } from 'clsx'
 import { extendTailwindMerge } from 'tailwind-merge'
 

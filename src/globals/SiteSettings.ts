@@ -1,3 +1,8 @@
+/**
+ * `site-settings` Global managing site-wide SEO metadata, Open Graph defaults, hub titles,
+ * search-engine verification codes, and `Schema.org/Person` JSON-LD structured data.
+ */
+
 import type { FieldHook, GlobalConfig } from 'payload'
 
 import { globalAccess, hiddenWithout } from '../access/roles'

@@ -1,3 +1,8 @@
+/**
+ * Phase 2 & 3 PostgreSQL optimizations: `blocksAsJSON` legacy block-table cleanup, `CACHE 64` sequence tuning
+ * for high-write serial sequences, and `mail_message_bodies` cold-storage sidecar DDL.
+ */
+
 import { quoteSqlIdent, type QueryClientLike } from './payloadSql'
 
 export const LEGACY_FORMS_BLOCK_TABLES = [

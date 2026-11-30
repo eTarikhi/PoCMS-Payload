@@ -1,3 +1,8 @@
+/**
+ * One-time/idempotent migration helper consolidating legacy image URL fields on `articles` and `projects`
+ * into the structured `primaryMedia` / `detailMedia` block format.
+ */
+
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import type { File, Payload, PayloadRequest } from 'payload'

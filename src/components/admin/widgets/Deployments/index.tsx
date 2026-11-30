@@ -1,3 +1,5 @@
+/** Dashboard widget listing recent Vercel deployments, target environments, and build statuses. */
+
 import type { WidgetServerProps } from 'payload'
 import React from 'react'
 

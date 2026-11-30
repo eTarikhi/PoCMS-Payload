@@ -1,3 +1,8 @@
+/**
+ * Process-local token-bucket rate limiter protecting the anonymous public `POST /api/fgql`
+ * persisted-query endpoint against high-rate request bursts.
+ */
+
 import { headersWithCors, type PayloadRequest, type SanitizedConfig } from 'payload'
 
 import {

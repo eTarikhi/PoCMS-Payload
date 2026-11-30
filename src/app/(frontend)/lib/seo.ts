@@ -1,3 +1,5 @@
+/** Next.js `Metadata`, canonical URL, dynamic `/og` card URL, and `Schema.org` (`Person`, `Article`, `CreativeWork`) JSON-LD builders. */
+
 import type { Metadata, Viewport } from 'next'
 
 import type { ArticleDetail } from './article-mappers'

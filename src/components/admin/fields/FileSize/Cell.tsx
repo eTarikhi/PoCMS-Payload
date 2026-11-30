@@ -1,5 +1,7 @@
 'use client'
 
+/** Human-readable byte formatter (`KB`, `MB`) list-table `Cell` for `Media.filesize`. */
+
 import type { DefaultCellComponentProps } from 'payload'
 import React from 'react'
 

@@ -1,3 +1,8 @@
+/**
+ * Backfills initial `_status: "published"` version snapshots for legacy `articles` and `projects` rows
+ * created before Payload drafts/versions were enabled, ensuring draft-aware queries continue to see them.
+ */
+
 import type { Payload } from 'payload'
 
 import { CACHE_TAGS, revalidateTags } from '@/app/(frontend)/lib/revalidate'

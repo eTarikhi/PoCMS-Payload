@@ -1,3 +1,8 @@
+/**
+ * `header` Global configuring the homepage hero profile/typing titles plus Header Studio
+ * visual presets and layout defaults for `/articles` and `/projects` pages.
+ */
+
 import type { Field, FieldHook, GlobalConfig } from 'payload'
 
 import { globalAccess, hiddenWithout } from '../access/roles'

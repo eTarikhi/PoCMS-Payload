@@ -1,3 +1,8 @@
+/**
+ * Applies monotonic Resend delivery telemetry (`sent` -> `delivered` / `bounced` / `complained`)
+ * and prunes aged `mail-webhook-events` ledger rows.
+ */
+
 import type { CollectionSlug, Payload, PayloadRequest, TaskConfig } from 'payload'
 
 import { executePayloadSql, qualifiedPayloadTable } from '@/lib/payloadSql'

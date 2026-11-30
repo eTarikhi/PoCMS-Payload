@@ -1,3 +1,5 @@
+/** Pure builders for `robots.txt` rules, `sitemap.xml` entries, and escaped RSS 2.0 XML documents. */
+
 import type { MetadataRoute } from 'next'
 
 import type { Article, Project } from '@/payload-types'

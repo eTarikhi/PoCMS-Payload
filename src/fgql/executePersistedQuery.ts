@@ -1,3 +1,9 @@
+/**
+ * Server-side dispatcher for `POST /api/fgql` and internal persisted GraphQL reads:
+ * validates request envelopes, strips cookies/`Authorization` headers, rewrites the internal pathname
+ * to `/api/graphql`, invokes Payload `GRAPHQL_POST`, and normalizes union/enum output.
+ */
+
 import configPromise from '@payload-config'
 import { GRAPHQL_POST } from '@payloadcms/next/routes'
 import { headersWithCors, type PayloadRequest, type SanitizedConfig } from 'payload'

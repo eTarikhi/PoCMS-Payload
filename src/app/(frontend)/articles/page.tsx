@@ -1,3 +1,8 @@
+/**
+ * `/articles` hub Server Component page rendering the filterable, layout-switchable archive
+ * of published technical articles with Header Studio styling and SEO metadata.
+ */
+
 import '@/app/(frontend)/styles/article.css'
 
 import type { Metadata } from 'next'

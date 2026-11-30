@@ -1,3 +1,5 @@
+/** `beforeSchemaInit` Drizzle schema hook aligning custom PostgreSQL indexes so `pushDevSchema()` remains 100% idempotent. */
+
 import type { VercelPostgresAdapterArgs } from '@payloadcms/db-vercel-postgres'
 
 type PostgresSchemaHook = NonNullable<VercelPostgresAdapterArgs['beforeSchemaInit']>[number]

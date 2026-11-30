@@ -1,5 +1,7 @@
 'use client'
 
+/** Scoped `acn:` Admin UI horizontal `Progress` bar primitive built on `@base-ui/react/progress`. */
+
 import { Progress as ProgressPrimitive } from '@base-ui/react/progress'
 
 import { cn } from '@/components/admin/utilities/cn'

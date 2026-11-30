@@ -1,3 +1,5 @@
+/** Seed fixture builder for `skills` proficiency items. */
+
 import type { Skill } from '@/payload-types'
 
 export const skillsData = (): Omit<Skill, 'id' | 'createdAt' | 'updatedAt' | '_order'>[] => [

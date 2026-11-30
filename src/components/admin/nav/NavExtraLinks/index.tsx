@@ -1,3 +1,8 @@
+/**
+ * Sidebar `afterNavLinks` Server Component rendering capability-gated operational links
+ * (Mail Inbox, Database Manager, Scheduled Jobs, System Info, Dev Terminal, Component Gallery, View Site).
+ */
+
 import type { ServerProps } from 'payload'
 import Link from 'next/link'
 import React from 'react'

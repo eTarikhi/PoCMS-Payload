@@ -1,5 +1,7 @@
 'use client'
 
+/** Scoped `acn:` Admin UI horizontal/vertical `Separator` divider built on `@base-ui/react/separator`. */
+
 import { Separator as SeparatorPrimitive } from '@base-ui/react/separator'
 
 import { cn } from '@/components/admin/utilities/cn'

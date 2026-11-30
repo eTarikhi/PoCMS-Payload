@@ -1,3 +1,8 @@
+/**
+ * Lexical rich-text `CodeTabs` block schema allowing multi-file or multi-language
+ * tabbed code comparisons inside technical articles and case studies.
+ */
+
 import type { Block } from 'payload'
 
 import { CODE_LANGUAGE_OPTIONS } from './Code'

@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Client form renderer and submission handler for `@payloadcms/plugin-form-builder` definitions,
+ * posting validated field payloads to `POST /api/form-submissions` and rendering Lexical confirmation messages.
+ */
+
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useMemo, useRef, useState, type FormEvent, type PointerEvent } from 'react'

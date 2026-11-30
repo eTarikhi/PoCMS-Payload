@@ -1,3 +1,8 @@
+/**
+ * `/projects` hub Server Component page displaying published portfolio projects with category
+ * and skill filters, Header Studio backgrounds, and grid/showcase view modes.
+ */
+
 import '@/app/(frontend)/styles/article.css'
 
 import type { Metadata } from 'next'

@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Lazy-loaded `Ctrl+K` / `Cmd+K` command palette dialog and `?` keyboard-shortcuts reference modal
+ * for jumping to collections, globals, tools, and recently edited documents.
+ */
+
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 import { toast, useAuth, useConfig, useEntityVisibility, useTheme } from '@payloadcms/ui'
 import {

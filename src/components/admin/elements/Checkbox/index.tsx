@@ -1,5 +1,7 @@
 'use client'
 
+/** Scoped `acn:` Admin UI `Checkbox` primitive built on `@base-ui/react/checkbox`. */
+
 import { Checkbox as CheckboxPrimitive } from '@base-ui/react/checkbox'
 import { CheckIcon } from 'lucide-react'
 

@@ -1,3 +1,8 @@
+/**
+ * Editorial & SEO health analyzer detecting redirect chains/loops, missing meta descriptions,
+ * missing media `alt` attributes, and stale unpublished drafts.
+ */
+
 import type { Payload, PayloadRequest } from 'payload'
 
 import {

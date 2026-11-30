@@ -1,3 +1,5 @@
+/** Scoped `acn:` Admin UI `Button` primitive built on `@base-ui/react/button` and `class-variance-authority`. */
+
 import { Button as ButtonPrimitive } from '@base-ui/react/button'
 import { cva, type VariantProps } from 'class-variance-authority'
 

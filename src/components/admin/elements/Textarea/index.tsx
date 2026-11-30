@@ -1,3 +1,5 @@
+/** Scoped `acn:` Admin UI multiline `Textarea` primitive. */
+
 import * as React from 'react'
 
 import { cn } from '@/components/admin/utilities/cn'

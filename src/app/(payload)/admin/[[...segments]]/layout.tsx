@@ -1,3 +1,8 @@
+/**
+ * Segment layout for Payload Admin routes setting `maxDuration = 60` so long-running
+ * Database Manager backups, restores, and Neon branch actions do not time out prematurely on Vercel.
+ */
+
 import type React from 'react'
 
 /**

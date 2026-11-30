@@ -1,3 +1,5 @@
+/** Previous/Next article pagination bar and "Back to all articles" navigation footer. */
+
 import Link from 'next/link'
 
 import { ARTICLES_HUB_PATH } from '@/app/(frontend)/lib/article-page'

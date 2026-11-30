@@ -1,3 +1,8 @@
+/**
+ * Integration tests for the Admin **FGQL** document tab: 16-operation mapping, `adminUIPlugin` registration,
+ * `$slug` prefill, live `POST /api/fgql` execution, union/enum normalization, and `ssr: false` hydration safety.
+ */
+
 import React from 'react'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { CollectionConfig, Config, GlobalConfig, SanitizedConfig } from 'payload'

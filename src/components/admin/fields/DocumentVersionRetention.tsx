@@ -1,5 +1,7 @@
 'use client'
 
+/** Per-document version-history inspector and pruning control embedded in `Articles` and `Projects` edit views. */
+
 import { toast, useAuth, useDocumentInfo } from '@payloadcms/ui'
 import Link from 'next/link'
 import React, { useCallback, useEffect, useState } from 'react'

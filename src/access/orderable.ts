@@ -1,3 +1,8 @@
+/**
+ * Initializes missing `_order` fractional-rank keys on orderable collections at server startup
+ * so Payload Admin drag-and-drop row reordering works cleanly on pre-existing database rows.
+ */
+
 import type { Payload } from 'payload'
 import { generateNKeysBetween } from 'payload/shared'
 

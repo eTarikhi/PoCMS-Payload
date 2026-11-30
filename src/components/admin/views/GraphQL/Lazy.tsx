@@ -1,5 +1,7 @@
 'use client'
 
+/** Client-only (`ssr: false`) dynamic chunk loader for `GraphQLViewClient`. */
+
 import dynamic from 'next/dynamic'
 import React from 'react'
 

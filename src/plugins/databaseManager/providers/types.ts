@@ -1,3 +1,5 @@
+/** Shared TypeScript interface (`DatabaseProviderAdapter`) implemented by cloud Postgres provider adapters. */
+
 import type {
   ConnectionDiagnostics,
   ProviderBranchItem,

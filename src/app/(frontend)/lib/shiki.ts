@@ -1,3 +1,5 @@
+/** Singleton server-side Shiki syntax highlighter and line-range parser shared by `CodeBlock` and `CodeTabs`. */
+
 import { createHighlighterCoreSync, type HighlighterCore } from 'shiki/core'
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 import bash from 'shiki/langs/bash.mjs'

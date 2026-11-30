@@ -1,3 +1,8 @@
+/**
+ * Development/DevTools endpoint (`POST /api/dev/generate`) running Payload type, importMap,
+ * Drizzle DB schema, GraphQL schema, and nav-icon generators.
+ */
+
 import type { Endpoint } from 'payload'
 import { execFile } from 'node:child_process'
 import path from 'node:path'

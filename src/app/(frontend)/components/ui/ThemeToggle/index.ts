@@ -1,3 +1,5 @@
+/** Public barrel re-exporting frontend `ThemeToggle` components, types, and feature flags. */
+
 export {
   ENABLE_FLOATING_THEME_TOGGLE,
   FloatingThemeToggle,

@@ -1,3 +1,8 @@
+/**
+ * Shared Lexical rich-text editor configuration registering headings, lists, links, tables,
+ * and custom technical blocks (`Code`, `CodeTabs`, `Callout`, `Diagram`, `MediaBlock`, `Metrics`).
+ */
+
 import {
   BlocksFeature,
   EXPERIMENTAL_TableFeature,

@@ -1,3 +1,5 @@
+/** Dedicated 404 view for missing or unpublished `/articles/[slug]` URLs, offering a link back to `/articles`. */
+
 import '@/app/(frontend)/styles/article.css'
 
 import Link from 'next/link'

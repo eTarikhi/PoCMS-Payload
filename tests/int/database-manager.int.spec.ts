@@ -1,3 +1,8 @@
+/**
+ * Comprehensive integration suite for `/admin/database`: monitoring, streaming SQL/NDJSON/CSV backups, AES-256-GCM encryption,
+ * WebSocket `:443` transactional restores, read-only SQL Inspector, repair actions, Neon provider, and responsive UI.
+ */
+
 import fs from 'node:fs'
 import path from 'node:path'
 import React from 'react'

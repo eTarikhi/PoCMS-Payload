@@ -1,3 +1,5 @@
+/** Event bus coordinating in-memory SSE subscribers and optional PostgreSQL `NOTIFY` fan-out for Mail Inbox updates. */
+
 import { EventEmitter } from 'node:events'
 import type { Payload } from 'payload'
 

@@ -1,3 +1,5 @@
+/** Scoped `acn:` Admin UI `Card` layout primitives (`Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`). */
+
 import * as React from 'react'
 
 import { cn } from '@/components/admin/utilities/cn'

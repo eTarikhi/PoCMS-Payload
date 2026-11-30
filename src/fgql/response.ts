@@ -1,3 +1,8 @@
+/**
+ * Type-safe envelope readers for persisted GraphQL responses, verifying `docs.length >= totalDocs`
+ * on list queries so truncated results trigger clean Local API fallbacks.
+ */
+
 import { normalizeGraphQLUnionAliases } from './normalize'
 
 export type GraphQLListEnvelope<TDoc> = {

@@ -1,3 +1,8 @@
+/**
+ * GraphQL AST validation rule capping `limit` arguments (and injecting bounded defaults) on collection
+ * and polymorphic join queries so a single GraphQL request cannot pull unbounded table scans.
+ */
+
 import { GraphQL } from '@payloadcms/graphql/types'
 import type { ExecutionArgs, FieldNode, SelectionSetNode, ValidationRule } from 'graphql'
 

@@ -1,3 +1,5 @@
+/** `mail-labels` collection defining color-coded organizational tags for Mail Inbox threads. */
+
 import type { CollectionBeforeValidateHook, CollectionConfig } from 'payload'
 
 import { capabilityAccess } from '@/access/roles'

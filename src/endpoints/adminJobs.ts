@@ -1,3 +1,8 @@
+/**
+ * Capability-gated Payload custom endpoints (`/api/admin/jobs/*`) for listing queue snapshots,
+ * enqueueing tasks on demand, running queued jobs, and clearing stale job records.
+ */
+
 import type { Endpoint } from 'payload'
 
 import { hasCapability } from '@/access/permissions'

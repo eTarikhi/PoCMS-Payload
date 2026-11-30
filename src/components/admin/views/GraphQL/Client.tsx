@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Interactive **GraphQL** document inspector client (`views.edit.graphql`): executes depth-validated Admin
+ * GraphQL queries (`POST /api/graphql`), supports draft/locale/auth toggles, cURL export, and prefilled Playground links.
+ */
+
 import {
   CheckboxField,
   Form,

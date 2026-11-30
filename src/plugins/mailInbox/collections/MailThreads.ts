@@ -1,3 +1,5 @@
+/** `mail-threads` collection grouping related inbound, outbound, and form-submission messages into conversations. */
+
 import type { CollectionConfig, CollectionSlug, Field } from 'payload'
 
 import { capabilityAccess } from '@/access/roles'

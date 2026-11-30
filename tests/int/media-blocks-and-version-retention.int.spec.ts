@@ -1,4 +1,7 @@
 // @vitest-environment node
+
+/** Tests covering Lexical `MediaBlock` rendering and deterministic content-version retention planning/pruning. */
+
 import fs from 'node:fs'
 import path from 'node:path'
 import React from 'react'

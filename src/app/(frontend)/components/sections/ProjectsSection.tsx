@@ -1,3 +1,5 @@
+/** Homepage `#projects` section wrapping `ProjectsGrid` and linking to the full `/projects` hub. */
+
 import type { ProjectsContent } from '@/app/(frontend)/lib/types'
 import { ProjectsGrid } from './ProjectsGrid'
 

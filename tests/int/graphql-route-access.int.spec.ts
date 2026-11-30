@@ -1,4 +1,7 @@
 // @vitest-environment node
+
+/** Tests verifying `/api/graphql` and `/api/graphql-playground` require authenticated Admin-role users and emit `Cache-Control: no-store`. */
+
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { authMock, getPayloadMock, graphqlHandlerMock, optionsHandlerMock, playgroundHandlerMock } =

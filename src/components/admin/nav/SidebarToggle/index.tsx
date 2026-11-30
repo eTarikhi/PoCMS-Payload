@@ -1,3 +1,5 @@
+/** Server wrapper reading the `pocms-nav-rail` cookie so the collapsed rail state renders without layout shift. */
+
 import { cookies } from 'next/headers'
 import React from 'react'
 

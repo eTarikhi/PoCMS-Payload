@@ -1,3 +1,5 @@
+/** Tests verifying Phase 1 database optimizations: FK covering indexes, Drizzle schema parity, and DoH DNS fallback. */
+
 import { execFileSync } from 'node:child_process'
 import dns from 'node:dns'
 import fs from 'node:fs'

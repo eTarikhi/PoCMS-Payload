@@ -1,3 +1,5 @@
+/** `databaseManagerPlugin` entry point registering `/admin/database`, endpoints, `DatabaseHealth` widget, and scheduled backup jobs. */
+
 import type { Plugin, TaskConfig } from 'payload'
 
 import { saveEncryptedBackupToVault } from './core/backup'

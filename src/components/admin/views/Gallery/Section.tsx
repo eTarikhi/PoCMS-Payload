@@ -1,3 +1,5 @@
+/** Layout helpers (`GallerySection`, `ComponentPath`, `Specimen`) used across `/admin/gallery`. */
+
 import { ExternalLinkIcon } from 'lucide-react'
 import React from 'react'
 

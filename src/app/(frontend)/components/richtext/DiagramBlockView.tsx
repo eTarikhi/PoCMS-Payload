@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Server Component renderer converting Lexical `Diagram` Mermaid source into responsive inline SVG
+ * via `mermaid-lite.ts` (with graceful source fallback if syntax is unsupported).
+ */
+
 import { useId, useMemo, useState } from 'react'
 
 import {

@@ -1,3 +1,8 @@
+/**
+ * Public read-only `POST /api/fgql` App Router endpoint serving the 16 registered persisted GraphQL
+ * operations under body-size limits, anonymous rate limiting, and `405 Method Not Allowed` guards.
+ */
+
 import config from '@payload-config'
 import { REST_OPTIONS } from '@payloadcms/next/routes'
 

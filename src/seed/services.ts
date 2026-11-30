@@ -1,3 +1,5 @@
+/** Seed fixture builder for `services` offerings. */
+
 import type { Service } from '@/payload-types'
 
 export const servicesData = (): Omit<Service, 'id' | 'createdAt' | 'updatedAt' | '_order'>[] => [

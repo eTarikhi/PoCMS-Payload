@@ -1,3 +1,5 @@
+/** Homepage `#skills` section rendering animated proficiency progress bars grouped from the `skills` collection. */
+
 import { DEFAULT_SITE_SETTINGS } from '@/app/(frontend)/lib/mappers'
 import type {
   EducationItem,

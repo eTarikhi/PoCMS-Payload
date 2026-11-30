@@ -1,3 +1,8 @@
+/**
+ * Resilient DNS-over-HTTPS (`1.1.1.1` / `8.8.8.8`) fallback for transient `EAI_AGAIN` resolver failures
+ * on Neon serverless hosts, plus `ws` `ErrorEvent` message normalization.
+ */
+
 import dns from 'node:dns'
 import fs from 'node:fs'
 import { createRequire, syncBuiltinESMExports } from 'node:module'

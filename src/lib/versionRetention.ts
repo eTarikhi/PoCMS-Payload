@@ -1,3 +1,8 @@
+/**
+ * Server-side analyzer and batch pruner for `_articles_v` and `_projects_v` version rows,
+ * always preserving latest published, newest draft, and recent N snapshots.
+ */
+
 import type { Payload, PayloadRequest, Where } from 'payload'
 
 import { recordDatabaseAuditLog } from '@/plugins/auditLog'

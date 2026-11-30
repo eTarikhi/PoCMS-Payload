@@ -1,3 +1,5 @@
+/** AES-256-GCM authenticated encryption, PBKDF2/HKDF key derivation, and SHA-256 checksums for cloud database backups. */
+
 import crypto from 'node:crypto'
 import zlib from 'node:zlib'
 

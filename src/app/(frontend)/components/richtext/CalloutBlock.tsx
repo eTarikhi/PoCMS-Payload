@@ -1,3 +1,5 @@
+/** Frontend presenter for Lexical `Callout` blocks with variant-specific icons and styling. */
+
 export type CalloutVariant = 'info' | 'tip' | 'warning' | 'danger'
 
 const VARIANT_LABELS: Record<CalloutVariant, string> = {

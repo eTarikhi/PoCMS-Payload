@@ -1,5 +1,7 @@
 'use client'
 
+/** Accessible light/dark `ThemeToggle` and optional `FloatingThemeToggle` controls for frontend pages. */
+
 import React, { useCallback, useEffect, useSyncExternalStore } from 'react'
 
 import './frontend-light-theme.css'

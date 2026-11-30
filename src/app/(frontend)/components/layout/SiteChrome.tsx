@@ -1,3 +1,8 @@
+/**
+ * Shared inner-page shell wrapping subpages with `Navigation`, `DraftModeBanner`, `Footer`,
+ * `BackToTop`, and scoped `CustomCode` slots.
+ */
+
 import type { ReactNode } from 'react'
 
 import { CustomAfterFooterSlot } from '@/app/(frontend)/components/seo/CustomCodeInjection'

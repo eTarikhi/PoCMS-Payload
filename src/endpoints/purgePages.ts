@@ -1,3 +1,5 @@
+/** Admin maintenance endpoint (`POST /api/admin/purge-pages`) invalidating cached Next.js frontend routes and tags. */
+
 import type { Endpoint } from 'payload'
 import { revalidatePath } from 'next/cache'
 

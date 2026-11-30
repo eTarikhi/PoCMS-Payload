@@ -1,4 +1,7 @@
 // @vitest-environment node
+
+/** Tests verifying per-principal and anonymous token-bucket rate limiters (`429 Too Many Requests` + `Retry-After`). */
+
 import { buildSchema, graphql } from 'graphql'
 import type { SanitizedConfig } from 'payload'
 import { describe, expect, it, vi } from 'vitest'

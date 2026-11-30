@@ -1,3 +1,5 @@
+/** Tests verifying `Header` Global studio presets, archive hub headers, detail headers, and layout-mode toggles. */
+
 import React from 'react'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'

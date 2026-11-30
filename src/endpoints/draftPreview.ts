@@ -1,3 +1,8 @@
+/**
+ * Authenticated `/api/draft` and `/api/exit-draft` endpoints enabling and disabling Next.js `draftMode`
+ * with open-redirect sanitization for Payload Live Preview.
+ */
+
 import { draftMode } from 'next/headers'
 import type { Endpoint } from 'payload'
 

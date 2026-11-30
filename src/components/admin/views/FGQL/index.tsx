@@ -1,3 +1,5 @@
+/** Server component entry (`FGQLDocumentView`) for the **FGQL** document tab registered by `adminUIPlugin`. */
+
 import type { DocumentViewServerProps } from 'payload'
 import React from 'react'
 

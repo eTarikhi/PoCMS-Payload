@@ -1,3 +1,5 @@
+/** Live previews of custom graphics, Dashboard widgets, list cells, and field components for `/admin/gallery`. */
+
 import type {
   AdminViewServerProps,
   BeforeListTableServerProps,

@@ -1,5 +1,7 @@
 'use client'
 
+/** Desktop button toggling the Admin sidebar between full width and compact icon-only rail mode. */
+
 import { useNav } from '@payloadcms/ui'
 import { PanelLeftCloseIcon, PanelLeftOpenIcon } from 'lucide-react'
 import React, { useEffect, useState } from 'react'

@@ -1,3 +1,5 @@
+/** Seed fixture builder for sample published technical `articles` including Lexical blocks and media. */
+
 import {
   buildLexicalDocument,
   lexicalBlockNode,

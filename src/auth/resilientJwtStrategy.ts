@@ -1,3 +1,8 @@
+/**
+ * Custom Payload JWT authentication strategy (`local-jwt`) that evaluates all candidate `payload-token` cookies,
+ * tolerates brief Neon read-replica session lag after login, and avoids false sign-outs on transient DB hiccups.
+ */
+
 import crypto from 'node:crypto'
 
 import {

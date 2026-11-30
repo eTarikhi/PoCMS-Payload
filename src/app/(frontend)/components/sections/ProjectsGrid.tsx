@@ -1,5 +1,7 @@
 'use client'
 
+/** Client filterable portfolio grid with category tabs and hover-pan thumbnail cards. */
+
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import type { SyntheticEvent } from 'react'

@@ -1,3 +1,8 @@
+/**
+ * Immutable `audit-logs` collection recording actor snapshots, collection/global mutations, and auth events;
+ * `beforeChange` and `beforeDelete` hooks block manual edits or tampering.
+ */
+
 import type {
   CollectionBeforeChangeHook,
   CollectionBeforeDeleteHook,

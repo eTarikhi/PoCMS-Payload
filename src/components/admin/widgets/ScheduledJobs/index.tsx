@@ -1,3 +1,5 @@
+/** Dashboard widget summarizing queued, running, and recently completed Payload background jobs. */
+
 import Link from 'next/link'
 import type { WidgetServerProps } from 'payload'
 import React from 'react'

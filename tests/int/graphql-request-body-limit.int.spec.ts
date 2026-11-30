@@ -1,4 +1,7 @@
 // @vitest-environment node
+
+/** Tests verifying the 1 MiB streaming byte cap, 15s upload deadline, and Node 24 Proxy-safe `Request` reconstruction. */
+
 import { buildSchema, graphql } from 'graphql'
 import type { SanitizedConfig } from 'payload'
 import { afterEach, describe, expect, it, vi } from 'vitest'

@@ -1,3 +1,8 @@
+/**
+ * `certificates` orderable collection storing professional certifications, issuing organizations,
+ * credential verification URLs, and certificate preview imagery.
+ */
+
 import { contentAccess, hiddenWithout } from '@/access/roles'
 import type { CollectionConfig } from 'payload'
 import { homeSectionAfterChange, homeSectionAfterDelete } from '../app/(frontend)/lib/hooks'

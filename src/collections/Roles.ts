@@ -1,3 +1,8 @@
+/**
+ * Factory for the `roles` RBAC collection, dynamically generating per-collection and per-global
+ * access-level selectors plus operational capability toggles (`viewDatabase`, `manageMail`, `viewSystem`, etc.).
+ */
+
 import type { CollectionConfig, Field } from 'payload'
 
 import {

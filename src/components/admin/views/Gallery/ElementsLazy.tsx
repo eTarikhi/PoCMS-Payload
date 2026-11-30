@@ -1,5 +1,7 @@
 'use client'
 
+/** Lazy dynamic loader for `Elements.tsx` so `/admin/gallery` demo code is excluded from normal Admin pages. */
+
 import dynamic from 'next/dynamic'
 import React from 'react'
 

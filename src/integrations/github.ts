@@ -1,3 +1,5 @@
+/** GitHub Actions REST client fetching recent CI workflow runs (`GITHUB_TOKEN` + repo auto-detection) for the Admin Dashboard. */
+
 import { fetchJSON, type IntegrationResult, settle } from './result'
 
 /**

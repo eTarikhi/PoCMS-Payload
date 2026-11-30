@@ -1,5 +1,7 @@
 'use client'
 
+/** Interactive `/admin/system` diagnostics client showing Node/Next/Payload runtime stats, DB latency, integrations, and cache actions. */
+
 import { toast } from '@payloadcms/ui'
 import { RefreshCwIcon } from 'lucide-react'
 import React, { useState } from 'react'

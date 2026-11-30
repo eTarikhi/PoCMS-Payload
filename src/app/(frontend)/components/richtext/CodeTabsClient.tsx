@@ -1,5 +1,7 @@
 'use client'
 
+/** Interactive accessible tab strip for switching between pre-highlighted `CodeTabs` snippets. */
+
 import { useId, useState } from 'react'
 
 import type { HighlightedCodeLine } from '@/app/(frontend)/lib/shiki'

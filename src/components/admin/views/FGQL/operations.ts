@@ -1,3 +1,8 @@
+/**
+ * Maps collection and global slugs to all 16 server-owned operations in `PERSISTED_QUERY_REGISTRY`,
+ * exposing human-readable descriptions, formatted GraphQL source, variable specs, and target projection keys.
+ */
+
 import {
   PERSISTED_QUERY_REGISTRY,
   type PersistedQueryEntry,

@@ -1,5 +1,7 @@
 'use client'
 
+/** Client popover menu in the Admin sidebar for creating a new document in any permitted collection. */
+
 import {
   AwardIcon,
   BriefcaseIcon,

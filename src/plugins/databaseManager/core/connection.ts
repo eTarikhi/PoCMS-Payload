@@ -1,3 +1,8 @@
+/**
+ * Connection manager for Database Manager: resolves pooled vs. unpooled Neon endpoints, connects over
+ * Neon WebSocket `:443` or direct TCP, drains idle pool locks before restores, and reuses Payload pool sessions.
+ */
+
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'

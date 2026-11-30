@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Interactive Embla carousel and lightbox gallery for browsing multi-image media slides
+ * attached to an article or project case study.
+ */
+
 import * as Dialog from '@radix-ui/react-dialog'
 import useEmblaCarousel from 'embla-carousel-react'
 import Image from 'next/image'

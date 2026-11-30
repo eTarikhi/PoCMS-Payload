@@ -1,3 +1,8 @@
+/**
+ * Public site footer rendering contact channels, obfuscated email reveal, social icon links,
+ * and copyright attribution from the `footer` Global.
+ */
+
 import Link from 'next/link'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faGem } from '@fortawesome/free-solid-svg-icons'

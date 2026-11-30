@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Interactive **FGQL** document inspector client (`views.edit.fgql`): lets editors pick any registered
+ * persisted operation for the current entity, prefill `$slug`, run `POST /api/fgql`, normalize union/enum output,
+ * filter to the active document, and copy payloads/cURL or open GraphQL Playground.
+ */
+
 import {
   CheckboxField,
   Form,

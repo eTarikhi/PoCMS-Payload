@@ -1,3 +1,5 @@
+/** Tests verifying Phase 2 & 3 database optimizations: `blocksAsJSON`, sequence `CACHE 64`, and `mail_message_bodies` cold storage. */
+
 import fs from 'node:fs'
 import path from 'node:path'
 

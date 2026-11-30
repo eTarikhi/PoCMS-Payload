@@ -1,5 +1,7 @@
 'use client'
 
+/** Custom select `Field` component showing live Bootstrap color swatches when choosing `Skills.color`. */
+
 import type { SelectFieldClientComponent } from 'payload'
 import React from 'react'
 

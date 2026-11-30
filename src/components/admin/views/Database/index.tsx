@@ -1,3 +1,8 @@
+/**
+ * Server view (`admin.components.views.database` at `/admin/database`) enforcing the `manageDatabase` capability
+ * and loading initial PostgreSQL + Neon health snapshots.
+ */
+
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { Gutter, SetStepNav } from '@payloadcms/ui'
 import { notFound, redirect } from 'next/navigation'

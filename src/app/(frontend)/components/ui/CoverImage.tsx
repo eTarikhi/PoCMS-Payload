@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Shared Next.js `<Image>` wrapper handling local `/api/media/file/*`, static `/images/*`,
+ * and remote URLs with blur-up placeholders and graceful fallback imagery.
+ */
+
 import Image from 'next/image'
 import type { SyntheticEvent } from 'react'
 

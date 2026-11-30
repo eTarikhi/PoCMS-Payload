@@ -1,3 +1,5 @@
+/** Dashboard widget displaying recent GitHub Actions workflow runs and pass/fail durations. */
+
 import type { WidgetServerProps } from 'payload'
 import { ExternalLinkIcon } from 'lucide-react'
 import React from 'react'

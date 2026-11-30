@@ -1,3 +1,8 @@
+/**
+ * `form-submissions` `afterChange` hook converting website Contact / Request CV submissions into
+ * threaded `mail-threads` + `mail-messages` conversations inside `/admin/inbox`.
+ */
+
 import type { CollectionAfterChangeHook, CollectionSlug } from 'payload'
 
 import {

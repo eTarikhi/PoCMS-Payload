@@ -1,3 +1,8 @@
+/**
+ * `POST /api/webhooks/resend` endpoint verifying Svix HMAC-SHA256 signatures, recording idempotent
+ * webhook events, and dispatching inbound email ingestion or delivery-status updates.
+ */
+
 import type { CollectionSlug, Endpoint, Payload } from 'payload'
 
 import {

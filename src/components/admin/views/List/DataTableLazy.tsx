@@ -1,5 +1,7 @@
 'use client'
 
+/** Dynamic chunk wrapper loading `DataTable` only on collection list routes. */
+
 import dynamic from 'next/dynamic'
 
 /**

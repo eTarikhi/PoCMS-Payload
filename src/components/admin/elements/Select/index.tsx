@@ -1,5 +1,7 @@
 'use client'
 
+/** Scoped `acn:` Admin UI `Select` dropdown primitives built on `@base-ui/react/select`. */
+
 import * as React from 'react'
 import { Select as SelectPrimitive } from '@base-ui/react/select'
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from 'lucide-react'

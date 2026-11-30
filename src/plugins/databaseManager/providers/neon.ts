@@ -1,3 +1,5 @@
+/** Tier-2 `@neon/sdk` provider adapter enabling Neon branch creation, instant point-in-time branch restore, and compute inspection. */
+
 import { createNeonClient, type NeonClient } from '@neon/sdk'
 
 import { IntegrationError, settle } from '@/integrations/result'

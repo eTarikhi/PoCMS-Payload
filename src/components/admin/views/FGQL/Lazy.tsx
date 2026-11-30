@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Client-only (`ssr: false`) dynamic chunk loader for `FGQLViewClient`, keeping bundle weight off other Admin routes
+ * and preventing `@payloadcms/ui` `CheckboxField` SSR hydration mismatches.
+ */
+
 import dynamic from 'next/dynamic'
 import React from 'react'
 

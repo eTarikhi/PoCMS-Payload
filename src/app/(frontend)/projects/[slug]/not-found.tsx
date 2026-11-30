@@ -1,3 +1,5 @@
+/** Dedicated 404 view for missing or unpublished `/projects/[slug]` case-study URLs. */
+
 import '@/app/(frontend)/styles/article.css'
 
 import Link from 'next/link'

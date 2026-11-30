@@ -1,3 +1,8 @@
+/**
+ * `educations` orderable collection storing academic degrees, institutions, date ranges,
+ * and coursework highlights displayed on the portfolio.
+ */
+
 import { contentAccess, hiddenWithout } from '@/access/roles'
 import type { CollectionConfig } from 'payload'
 import { homeSectionAfterChange, homeSectionAfterDelete } from '../app/(frontend)/lib/hooks'

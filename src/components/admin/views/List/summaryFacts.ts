@@ -1,3 +1,5 @@
+/** Per-collection summary metric definitions (`published`, `drafts`, categories, unread counts) respecting `overrideAccess: false`. */
+
 import type { BasePayload, CollectionSlug, TypedUser, Where } from 'payload'
 
 /** A collection-specific line in the list summary: a count of documents matching `where`. */

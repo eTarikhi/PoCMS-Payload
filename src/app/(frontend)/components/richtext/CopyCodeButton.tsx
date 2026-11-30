@@ -1,5 +1,7 @@
 'use client'
 
+/** Client clipboard button for copying raw source code from `CodeBlock` and `CodeTabs` headers. */
+
 import { useCallback, useState } from 'react'
 
 type CopyCodeButtonProps = {

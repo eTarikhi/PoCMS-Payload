@@ -1,3 +1,5 @@
+/** Seed fixture builder for the `navigation` Global. */
+
 import type { Navigation } from '@/payload-types'
 
 export const navigationData = (): Omit<

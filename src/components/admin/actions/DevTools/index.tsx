@@ -1,3 +1,5 @@
+/** Server wrapper (`admin.components.actions`) gating `DevToolsMenu` behind the `useDevTools` role capability. */
+
 import type { ServerProps } from 'payload'
 import React from 'react'
 

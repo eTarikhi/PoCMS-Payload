@@ -1,4 +1,7 @@
 // @vitest-environment jsdom
+
+/** Tests covering `/api/public-images` path-traversal defenses, security response headers, and editorial cache invalidation hooks. */
+
 import fs from 'node:fs'
 import path from 'node:path'
 

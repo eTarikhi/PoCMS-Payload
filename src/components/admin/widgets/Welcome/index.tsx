@@ -1,3 +1,5 @@
+/** Personalized Dashboard greeting banner with quick-action shortcuts tailored to the signed-in user’s permissions. */
+
 import type { WidgetServerProps } from 'payload'
 import { ExternalLinkIcon, FilePlus2Icon, ImageUpIcon } from 'lucide-react'
 import Link from 'next/link'

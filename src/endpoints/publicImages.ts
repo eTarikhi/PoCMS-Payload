@@ -1,3 +1,8 @@
+/**
+ * RBAC-guarded `/api/public-images` catalog and `/api/media-frame` `sharp` WebP/resize framing endpoints
+ * serving static `/public/images/*` and verified Vercel Blob image assets.
+ */
+
 import fs from 'node:fs/promises'
 import { ImageResponse } from 'next/og'
 import type { Endpoint } from 'payload'

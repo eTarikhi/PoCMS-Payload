@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Client dropdown menu for developer maintenance actions (regenerate Payload types/importMap/schema,
+ * check or run migrations, revalidate Next.js caches, clear bundler cache, and trigger dev restarts).
+ */
+
 import { toast } from '@payloadcms/ui'
 import {
   BugIcon,

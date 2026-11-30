@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Server/Client boundary component that renders static `ArticleLayout` for normal visitors and
+ * dynamically loads `ArticleLivePreview` only when Next.js `draftMode` is active.
+ */
+
 import dynamic from 'next/dynamic'
 import { type ReactNode, useSyncExternalStore } from 'react'
 

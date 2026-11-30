@@ -1,5 +1,7 @@
 'use client'
 
+/** Scoped `acn:` Admin UI hover/focus `Tooltip` primitives built on `@base-ui/react/tooltip`. */
+
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip'
 
 import { cn } from '@/components/admin/utilities/cn'

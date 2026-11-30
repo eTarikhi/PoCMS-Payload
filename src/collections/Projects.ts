@@ -1,3 +1,8 @@
+/**
+ * `projects` orderable collection: draft/versioned portfolio case studies with category tags,
+ * tech-stack `skills` relations, live/repository links, multi-mode galleries, and Lexical body content.
+ */
+
 import type { CollectionConfig } from 'payload'
 
 import { draftContentAccess, hiddenWithout } from '@/access/roles'

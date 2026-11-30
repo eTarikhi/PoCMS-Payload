@@ -1,3 +1,5 @@
+/** Inline collapsible Table of Contents list generated from Lexical heading nodes. */
+
 import type { TocItem } from '@/app/(frontend)/lib/lexical'
 
 export type TableOfContentsProps = {

@@ -1,3 +1,8 @@
+/**
+ * Renders the main body of an article, supporting either structured Lexical rich text
+ * or legacy plain-text paragraph arrays.
+ */
+
 import type { Article } from '@/payload-types'
 import { hasLexicalContent } from '@/app/(frontend)/lib/lexical'
 import { RichTextContent } from '../richtext/RichTextContent'

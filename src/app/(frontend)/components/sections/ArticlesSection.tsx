@@ -1,3 +1,5 @@
+/** Homepage `#articles` preview section showcasing recent published articles and linking to `/articles`. */
+
 import Link from 'next/link'
 
 import { DEFAULT_SITE_SETTINGS } from '@/app/(frontend)/lib/mappers'

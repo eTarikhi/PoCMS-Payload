@@ -1,3 +1,5 @@
+/** Seed fixture builder for the `footer` Global. */
+
 import type { Footer } from '@/payload-types'
 
 export const footerData = (): Omit<Footer, 'id' | 'createdAt' | 'updatedAt' | 'globalType'> => {

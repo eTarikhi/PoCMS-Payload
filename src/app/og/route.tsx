@@ -1,3 +1,8 @@
+/**
+ * `GET /og` dynamic Open Graph image route (`next/og` `ImageResponse`) rendering branded
+ * 1200x630 social preview cards for home, hub, article, and project pages.
+ */
+
 import { ImageResponse } from 'next/og'
 import React from 'react'
 

@@ -1,4 +1,7 @@
 // @vitest-environment node
+
+/** Integration tests covering `primaryMedia` / `detailMedia` mapping, `sharp` framing, LQIP blur generation, and `ArticleLayout` rendering. */
+
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import sharp from 'sharp'

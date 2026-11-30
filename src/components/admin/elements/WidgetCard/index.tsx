@@ -1,3 +1,5 @@
+/** Consistent card frame (`WidgetCard`) for Payload Admin Dashboard widgets with title, subtitle, icon, and header actions. */
+
 import React from 'react'
 
 import {

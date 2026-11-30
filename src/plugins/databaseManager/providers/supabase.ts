@@ -1,3 +1,5 @@
+/** Tier-2 provider adapter for Supabase Management API project/branch inspection when configured. */
+
 import { fetchJSON, settle } from '@/integrations/result'
 
 import type {

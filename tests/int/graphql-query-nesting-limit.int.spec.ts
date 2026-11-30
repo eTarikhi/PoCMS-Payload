@@ -1,4 +1,7 @@
 // @vitest-environment node
+
+/** Tests verifying `withGraphQLQueryNestingLimit` rejects deeply nested queries pre-parse while allowing valid Admin queries. */
+
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 

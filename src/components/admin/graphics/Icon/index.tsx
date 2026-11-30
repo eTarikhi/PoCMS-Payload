@@ -1,3 +1,5 @@
+/** Compact PoCMS brand mark registered at `admin.components.graphics.Icon` (breadcrumbs & collapsed nav rail). */
+
 import React from 'react'
 
 /** Nav/breadcrumb icon (`admin.components.graphics.Icon`): the eTarikhi mark. */

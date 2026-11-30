@@ -1,3 +1,5 @@
+/** Single-key `G then <key>` Admin navigation map, typing-target guard, and `localStorage` preference helpers. */
+
 import type { CollectionSlug } from 'payload'
 
 /** "G then <key>" navigation shortcuts. Collections the user can't see are skipped at runtime. */

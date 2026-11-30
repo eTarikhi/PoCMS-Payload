@@ -1,3 +1,5 @@
+/** Introspects live PostgreSQL tables/columns to generate TypeScript migration and seed scaffolding in `/admin/database`. */
+
 import fs from 'node:fs/promises'
 import path from 'node:path'
 

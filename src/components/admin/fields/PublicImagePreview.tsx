@@ -1,5 +1,7 @@
 'use client'
 
+/** `afterInput` field preview and picker browser for selecting static `/public/images/*` or allowed Blob URLs. */
+
 import { useField } from '@payloadcms/ui'
 import React, { useMemo, useState } from 'react'
 

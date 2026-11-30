@@ -1,3 +1,5 @@
+/** DevTools endpoint (`POST /api/dev/migrate`) creating or applying Payload PostgreSQL migrations. */
+
 import type { Endpoint } from 'payload'
 import { execFile } from 'node:child_process'
 import path from 'node:path'

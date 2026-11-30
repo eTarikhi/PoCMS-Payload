@@ -1,3 +1,8 @@
+/**
+ * Homepage hero section displaying the author portrait, headline, animated `TypingEffect` roles,
+ * and primary CTA buttons driven by the `header` Global.
+ */
+
 import Image from 'next/image'
 import Link from 'next/link'
 

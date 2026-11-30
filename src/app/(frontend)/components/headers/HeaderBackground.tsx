@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Visual background layer for Header Studio presets (`chromatic-cover`, `aurora-grain`,
+ * `blueprint-spotlight`, `constellation-canvas`, `obsidian-minimal`).
+ */
+
 import { useEffect, useId, useRef } from 'react'
 
 import type { HeaderBackgroundPreset } from '@/app/(frontend)/lib/types'

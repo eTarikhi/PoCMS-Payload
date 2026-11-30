@@ -1,3 +1,5 @@
+/** Integration tests for CMS Form Builder mapping, recipient-email stripping, `/contact` UI submission, and Mail Inbox bridging. */
+
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'

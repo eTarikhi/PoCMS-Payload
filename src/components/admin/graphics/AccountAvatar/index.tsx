@@ -1,3 +1,5 @@
+/** Custom `admin.avatar` component rendering user initials inside a themed badge. */
+
 import type { ServerProps } from 'payload'
 
 /** Up to two initials from a display name or the local part of an e-mail address. */

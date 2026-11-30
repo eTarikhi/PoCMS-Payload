@@ -1,3 +1,5 @@
+/** Constant-time HMAC-SHA256 Standard Webhooks (`svix-id`, `svix-timestamp`, `svix-signature`) verifier for Resend webhooks. */
+
 import crypto from 'node:crypto'
 
 import { DEFAULT_WEBHOOK_TOLERANCE_SECONDS } from '../constants'

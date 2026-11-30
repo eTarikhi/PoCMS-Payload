@@ -1,3 +1,5 @@
+/** Scoped `acn:` Admin UI status and metadata `Badge` primitive (`default`, `secondary`, `outline`, `destructive`). */
+
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 import { cva, type VariantProps } from 'class-variance-authority'

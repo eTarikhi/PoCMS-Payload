@@ -1,3 +1,5 @@
+/** Sidebar `beforeNavLinks` Server Component computing permitted creatable collections for `QuickCreateMenu`. */
+
 import type { ServerProps } from 'payload'
 import React from 'react'
 

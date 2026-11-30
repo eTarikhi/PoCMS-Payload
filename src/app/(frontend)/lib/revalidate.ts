@@ -1,3 +1,8 @@
+/**
+ * Central registry of Next.js cache tags (`portfolio`, `site-chrome`, `articles-list`, `article:<slug>`, etc.)
+ * used to coordinate CMS mutation hooks with cached frontend readers.
+ */
+
 import { revalidateTag } from 'next/cache'
 
 /** Umbrella cache tag attached to all portfolio queries for full-site manual purge. */

@@ -1,3 +1,5 @@
+/** Frontend card grid displaying quantitative highlights from a Lexical `Metrics` block. */
+
 export type MetricCardItem = {
   id?: string | null
   value?: string | null

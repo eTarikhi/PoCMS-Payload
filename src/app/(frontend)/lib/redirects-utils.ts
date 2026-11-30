@@ -1,3 +1,5 @@
+/** Pure URL normalization and redirect target resolution (`301`/`302`, internal doc refs vs. custom URLs). */
+
 import { articlePagePath } from './article-page'
 import { projectPagePath } from './project-page'
 

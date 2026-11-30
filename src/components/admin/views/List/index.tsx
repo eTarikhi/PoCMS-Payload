@@ -1,3 +1,5 @@
+/** Custom collection list view (`TanStackListView`) bridging Payload list props/columns into `LazyDataTable`. */
+
 import type { ListViewServerProps } from 'payload'
 import { DefaultListView } from '@payloadcms/ui'
 import React from 'react'

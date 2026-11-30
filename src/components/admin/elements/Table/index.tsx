@@ -1,5 +1,7 @@
 'use client'
 
+/** Scoped `acn:` Admin UI semantic data `Table` primitives (`Table`, `TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell`). */
+
 import * as React from 'react'
 
 import { cn } from '@/components/admin/utilities/cn'

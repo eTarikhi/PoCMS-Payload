@@ -1,5 +1,7 @@
 'use client'
 
+/** Client unread-count badge for the sidebar Mail Inbox link, subscribing to live `/api/mail/stream` updates. */
+
 import React, { useEffect, useState } from 'react'
 
 export function InboxUnreadBadge({

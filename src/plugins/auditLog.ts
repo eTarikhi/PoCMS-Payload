@@ -1,3 +1,8 @@
+/**
+ * Payload plugin attaching `afterChange`, `afterDelete`, `afterLogin`, and `afterLogout` hooks
+ * to record immutable actor/mutation entries in `audit-logs`, plus scheduled retention pruning.
+ */
+
 import type {
   CollectionAfterChangeHook,
   CollectionAfterDeleteHook,

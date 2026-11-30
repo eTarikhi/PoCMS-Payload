@@ -1,3 +1,8 @@
+/**
+ * Frontend catch-all route checking CMS-managed `redirects` (`301`/`302`) for unmatched paths
+ * before delegating to Next.js `notFound()`.
+ */
+
 import { PayloadRedirects } from '@/app/(frontend)/components/seo/PayloadRedirects'
 
 type CatchAllProps = {
