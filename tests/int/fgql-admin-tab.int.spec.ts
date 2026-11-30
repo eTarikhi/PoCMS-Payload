@@ -345,4 +345,41 @@ describe('Admin FGQL persisted GraphQL tab', () => {
     })
     expect(screen.getByRole('note').textContent).toContain('currently in draft status')
   })
+
+  it('disables SSR on GraphQLViewLazy and FGQLViewLazy to prevent @payloadcms/ui CheckboxField hydration mismatches', async () => {
+    const { renderToString } = await import('react-dom/server')
+    const { GraphQLViewLazy } = await import('@/components/admin/views/GraphQL/Lazy')
+    const { FGQLViewLazy } = await import('@/components/admin/views/FGQL/Lazy')
+
+    const graphqlSSR = renderToString(
+      React.createElement(GraphQLViewLazy, {
+        defaultDepth: 1,
+        endpoint: '/api/graphql',
+        localeOptions: null,
+        playground: null,
+        query: {
+          args: { draft: true, fallbackLocale: false, locale: false, trash: false },
+          depthValidation: [{ depth: 0, errors: [], valid: true }],
+          field: 'Article',
+          idType: 'Int!',
+          queries: ['query Article($id: Int!) { Article(id: $id) { id } }'],
+          selectableDepths: [0],
+        },
+      }),
+    )
+    const fgqlSSR = renderToString(
+      React.createElement(FGQLViewLazy, {
+        endpoint: '/api/fgql',
+        operations: getEntityFGQLOperations('articles'),
+        playground: null,
+      }),
+    )
+
+    // With `ssr: false`, SSR emits the loading status placeholder rather than rendering
+    // `<input id="field-authenticated" disabled="">` inside a Suspense boundary.
+    expect(graphqlSSR).toContain('Loading the GraphQL view')
+    expect(graphqlSSR).not.toContain('field-authenticated')
+    expect(fgqlSSR).toContain('Loading the FGQL view')
+    expect(fgqlSSR).not.toContain('normalizeOutput')
+  })
 })
