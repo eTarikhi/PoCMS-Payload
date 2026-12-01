@@ -15,3 +15,4 @@
 *.ico binary
 *.woff binary
 *.woff2 binary
+*.patch text eol=lf
