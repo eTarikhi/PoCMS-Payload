@@ -1,26 +1,39 @@
+/**
+ * `educations` orderable collection storing academic degrees, institutions, date ranges,
+ * and coursework highlights displayed on the portfolio.
+ */
+
+import { contentAccess, hiddenWithout } from '@/access/roles'
 import type { CollectionConfig } from 'payload'
-import { portfolioAfterChange, portfolioAfterDelete } from '../app/(frontend)/lib/hooks'
-import { orderField } from '../fields/order'
+import { homeSectionAfterChange, homeSectionAfterDelete } from '../app/(frontend)/lib/hooks'
 
 export const Educations: CollectionConfig = {
   slug: 'educations',
+  orderable: true,
   hooks: {
-    afterChange: [portfolioAfterChange],
-    afterDelete: [portfolioAfterDelete],
+    afterChange: [homeSectionAfterChange],
+    afterDelete: [homeSectionAfterDelete],
   },
   admin: {
+    hidden: hiddenWithout('educations'),
+    group: 'Profile',
+    description: 'Education history in the résumé section. Drag rows to reorder.',
     useAsTitle: 'title',
-    defaultColumns: ['title', 'institution', 'date', 'order'],
+    defaultColumns: ['title', 'institution', 'date'],
   },
-  defaultSort: 'order',
-  access: {
-    read: () => true,
-  },
+  // Deleting moves documents to the trash (restorable); deleting for good needs the Full level.
+  trash: true,
+  // Levels from the user's roles (ADR 0011): public read, edit and trash, full to delete for good.
+  access: contentAccess('educations'),
   fields: [
-    orderField,
     { name: 'title', type: 'text', required: true },
-    { name: 'institution', type: 'text', required: true },
-    { name: 'location', type: 'text' },
+    {
+      type: 'row',
+      fields: [
+        { name: 'institution', type: 'text', required: true },
+        { name: 'location', type: 'text' },
+      ],
+    },
     {
       name: 'date',
       type: 'text',

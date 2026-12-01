@@ -1,5 +1,7 @@
 'use client'
 
+/** Floating "Back to top" button that appears after scrolling down the page. */
+
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 

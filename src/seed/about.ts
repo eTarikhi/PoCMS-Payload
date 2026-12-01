@@ -1,3 +1,5 @@
+/** Default seed fixture builder for the `about` singleton collection. */
+
 import type { About } from '@/payload-types'
 
 export const aboutData = (): Omit<About, 'id' | 'createdAt' | 'updatedAt'> => {

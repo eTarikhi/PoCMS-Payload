@@ -1,5 +1,7 @@
 'use client'
 
+/** Typewriter text animation component cycling through hero role titles in the homepage `Hero` banner. */
+
 import { useEffect, useState } from 'react'
 
 // Ported from TypingEffect in vTarikhi/components/header.tsx. Speeds and pauses are unchanged.

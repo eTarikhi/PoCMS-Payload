@@ -1,5 +1,7 @@
 'use client'
 
+/** Anti-scraping click-to-reveal email address widget for the public footer and contact areas. */
+
 import Link from 'next/link'
 import { useState } from 'react'
 

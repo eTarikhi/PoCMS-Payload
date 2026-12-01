@@ -1,3 +1,5 @@
+/** Seed fixture builder for sample `certificates` documents. */
+
 export const certificatesData = () => [
   {
     title: 'Become a Full-Stack Web Developer',

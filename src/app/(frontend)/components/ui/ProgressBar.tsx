@@ -1,5 +1,7 @@
 'use client'
 
+/** Viewport-triggered animated Bootstrap progress bar used in the homepage `#skills` section. */
+
 import { useEffect, useRef, useState } from 'react'
 import { motion, useInView } from 'framer-motion'
 

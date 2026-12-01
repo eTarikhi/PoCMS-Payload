@@ -1,5 +1,7 @@
 'use client'
 
+/** Client-only initializer loading Bootstrap 5 JavaScript behaviors (collapse/dropdowns) in the browser. */
+
 import { useEffect } from 'react'
 
 // Ported from the Libraries component in vTarikhi/components/libraries.jsx. The original loaded the bundle with

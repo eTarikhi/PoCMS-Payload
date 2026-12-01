@@ -2,113 +2,88 @@
 
 ## Prerequisites
 
-- Node.js 18+
-- pnpm (or npm/yarn)
-- Git
-- Access to a PostgreSQL-compatible database such as Neon
-- A Vercel Blob token and Payload secret for full functionality
+- **Node.js 22+** (see `.nvmrc`)
+- **pnpm 10+** (`corepack enable pnpm`)
+- A **Neon PostgreSQL project** with a dedicated development branch and pooled endpoint. Local development runs the app on your machine but still connects to Neon; local/Docker PostgreSQL is not a supported runtime.
 
 ## Installation
 
 1. Clone the repository:
 
-```bash
-git clone https://github.com/eTarikhi/PoCMS-Payload.git
-cd PoCMS-Payload
-```
+   ```bash
+   git clone https://github.com/eTarikhi/PoCMS-Payload.git
+   cd PoCMS-Payload
+   ```
 
 2. Install dependencies:
 
-```bash
-pnpm install --no-prod
-```
+   ```bash
+   pnpm install --frozen-lockfile
+   ```
 
-3. Approve build dependencies when prompted:
+3. Copy the documented environment template:
 
-```bash
-pnpm approve-builds
-```
+   ```bash
+   cp .env.example .env
+   ```
 
-4. Generate configuration files:
+4. Generate a secure `PAYLOAD_SECRET` and set `POSTGRES_URL` in `.env` to the pooled connection URL for your dedicated Neon development branch:
 
-```bash
-pnpm generate:all
-```
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
 
-5. Copy the example environment file:
+   Keep the URL in the untracked `.env` file. Development mode can push schema changes, so never point local development at a production or shared application branch.
 
-```bash
-cp .env.example .env.local
-```
+5. Generate Payload TypeScript types, import map, Drizzle schema, GraphQL schema, and nav icons:
+   ```bash
+   pnpm run generate:all
+   ```
 
-6. Update the file with your local values.
+## Core Environment Variables
 
-## Environment variables
+Every supported variable is documented with purpose, type, format, and examples in [`.env.example`](../.env.example). Minimal local configuration:
 
-Create a `.env.local` file in the project root with the following values:
-
-```env
-# Payload CMS
-PAYLOAD_SECRET=your-super-secret-key-here
-
-# Database (Neon PostgreSQL)
-DATABASE_URI=postgresql://user:password@ep-your-db.neon.tech/dbname
-
-# Vercel Blob Storage
-BLOB_READ_WRITE_TOKEN=your-vercel-blob-token
-
-# Node Environment
+```dotenv
 NODE_ENV=development
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+PAYLOAD_SECRET= # replace with a random secret
+POSTGRES_URL= # set to the pooled URL for your dedicated Neon development branch
 
-# Application
-PAYLOAD_PUBLIC_SERVER_URL=http://localhost:3000
+# Optional integrations; leave empty if unused:
+BLOB_READ_WRITE_TOKEN=
+RESEND_API_KEY=
+RESEND_WEBHOOK_SECRET=
 ```
 
-### Generate a secure Payload secret
+Do not substitute `localhost`, a Docker service name, or a local PostgreSQL URL for the Neon URL. Keep `.env` out of Git.
+
+## Seed Initial Content & Start Development Server
 
 ```bash
-openssl rand -base64 32
-```
+# Optional: seed portfolio sections, articles, projects, and Contact / Request-CV forms
+pnpm run seed
 
-## Database setup
-
-### Fresh database
-
-```bash
-npx payload migrate:fresh
-```
-
-### Create a custom migration
-
-```bash
-npx payload migrate:create
-```
-
-## Start the app
-
-```bash
+# Start Next.js + Payload dev server
 pnpm dev
 ```
 
-Then open:
+Open:
 
-- Admin panel: `http://localhost:3000/admin`
-- API: `http://localhost:3000/api`
+- Public portfolio: `http://localhost:3000`
+- Payload Admin UI: `http://localhost:3000/admin`
+- REST API: `http://localhost:3000/api`
+- Admin GraphQL API (signed-in user with an Admin-panel role): `http://localhost:3000/api/graphql`
 
-Follow the on-screen setup instructions to create your first admin user.
+## Key Scripts (`package.json`)
 
-## Useful scripts
-
-```bash
-# Development
-pnpm dev
-
-# Build / production
-pnpm build
-pnpm start
-
-# Database
-npx payload migrate
-npx payload migrate:fresh
-npx payload migrate:create
-```
+| Command                 | Description                                                                                                     |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`              | Start Next.js + Payload in development mode                                                                     |
+| `pnpm run generate:all` | Generate `payload-types.ts`, `importMap.js`, DB schema, `schema.graphql`, and `nav-icons.css`                   |
+| `pnpm run seed`         | Seed portfolio content, globals, and default forms into PostgreSQL                                              |
+| `pnpm lint`             | Run ESLint across the repository                                                                                |
+| `pnpm run test:int`     | Run the Vitest integration & component test suite                                                               |
+| `pnpm run test:e2e`     | Run Playwright E2E + WCAG accessibility tests (uses bundled Chromium or auto-falls back to local Chrome / Edge) |
+| `pnpm test`             | Run full verification (`tsc --noEmit`, `lint`, `test:int`, `test:e2e`, `playwright --list`)                     |
+| `pnpm run build`        | Build optimized production bundle                                                                               |

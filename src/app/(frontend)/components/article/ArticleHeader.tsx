@@ -1,3 +1,8 @@
+/**
+ * Classic article header block displaying categories, title, subtitle/excerpt, publication date,
+ * and estimated reading time.
+ */
+
 import { ArticleMeta } from './ArticleMeta'
 
 // Category badge, title, excerpt, and meta row (article page spec §5.2). Server component.
