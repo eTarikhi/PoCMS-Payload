@@ -1,6 +1,6 @@
 # Documentation
 
-This repository is organized into a small set of topic-based guides. Use the pages below to navigate the project quickly.
+Use this index to find task-oriented guides. Environment variables and commands are documented at their source in [`.env.example`](../.env.example) and [`package.json`](../package.json).
 
 ## Start here
 
@@ -8,22 +8,27 @@ This repository is organized into a small set of topic-based guides. Use the pag
 - [Getting started](getting-started.md) — install, configure, and run locally
 - [Project structure](project-structure.md) — code layout and content collections
 
-## Reference and operations
+## Operate
 
-- [API reference](api.md) — REST and GraphQL usage
-- [GraphQL migration & public persisted contract](graphql-migration.md) — end-to-end data transfer schema, `POST /api/fgql` 16-operation contract, REST media boundary, changed files, and risk register
-- [GraphQL phase & runbook archive](graphql/) — Phase 0–2A baselines, security audits, Neon runbooks, and standalone persisted-GraphQL status (`docs/graphql/*`)
-- [Database architecture & Neon roadmap](database-architecture.md) — PostgreSQL schema audit, Neon pooling/autoscaling, and phased optimization roadmap
-- [Deployment](deployment.md) — Docker, Vercel, and production setup
-- [Development and troubleshooting](development.md) — common issues and workflows
-- [AI agents and models](ai-agents.md) — AI coding agents, workflow environments, and specialized model roles used to research, develop, and test the app
-- [Session file changes & code reference](changes.md) — catalog of all 377 source and test files documented in this session with human-friendly explanations
-- [Contributing](contributing.md) — contribution guidelines and support
+- [Deployment](deployment.md) — Vercel configuration and production checklist
+- [Database optimization](database-optimization.md) — current database operations and a clearly labeled historical audit
+- [API reference](api.md) — REST, GraphQL, webhooks, and custom endpoints
 
-## Root project files
+## Develop and contribute
 
-- [README](../README.md)
-- [PAYLOAD.md](../PAYLOAD.md)
-- [docker-compose.yml](../docker-compose.yml)
-- [package.json](../package.json)
-- [LICENSE](../LICENSE)
+- [Development and troubleshooting](development.md) — code generation, tests, and common issues
+- [Contributing](contributing.md) — code and verification expectations
+- [GraphQL migration record](graphql-migration.md) — dated implementation and risk record; for the current endpoint contract, see [API reference](api.md) and [persisted GraphQL status](graphql/public-persisted-graphql.md)
+
+## Historical and specialist references
+
+- [GraphQL audit and runbook archive](graphql/) — point-in-time assessments and operational runbooks; check the current API guide for the active contract
+- [AI agent and model provenance](ai-agents.md) — historical project provenance, not a contributor setup guide
+- [Session code-comment inventory](changes.md) — historical inventory from a specific documentation session
+
+## Repository references
+
+- [Root README](../README.md)
+- [Environment template](../.env.example)
+- [Package scripts and pinned toolchain](../package.json)
+- [License](../LICENSE)

@@ -1,6 +1,6 @@
 # Session File Changes & Code Documentation Reference
 
-This document lists the **377 source and test files** updated with human-friendly, Payload-aligned top-of-file JSDoc comments during this session on branch `arena/4d099a79-pocms-payload` (commits `2527da8` and `cb60e69`), grouped by architectural layer with a concise explanation of each file's purpose.
+This is a **historical snapshot** of a specific documentation session on branch `arena/4d099a79-pocms-payload` (commits `2527da8` and `cb60e69`). It lists the source and test files that session updated with top-of-file JSDoc comments; it is not a current inventory of the repository or a substitute for the current [project structure](project-structure.md).
 
 > **Note:** Markdown (`.md`), stylesheet (`.css`), and static `.json` data files were intentionally excluded from in-code commenting.
 

@@ -1,4 +1,6 @@
-# AI Agents & Models Used in PoCMS-Payload
+# Historical AI Agent & Model Provenance
+
+> This is a historical provenance record, not a current architecture, setup, or contributor guide. Tooling, branches, and CI references below describe past development activity and may no longer exist in the repository.
 
 This document catalogs the AI coding agents, workflow environments, and specialized model roles used across the research, architecture, implementation, security hardening, and verification phases of **PoCMS-Payload** (`eTarikhi/PoCMS-Payload`).
 
@@ -26,7 +28,7 @@ Arena.ai Agent Mode employs different models across sessions and tasks depending
 - **Description:** High-reasoning frontier models optimized for multi-file codebase auditing, specification synthesis, threat modeling, and database/runtime architecture before code changes are made.
 - **Roles in PoCMS-Payload:**
   - **GraphQL Migration & Readiness Research (`docs/graphql/*`, `docs/graphql-migration.md`):** Auditing Payload 3.90.2's internal GraphQL schema builder, request-context classification (`isGraphQL`, `payloadDataLoader`, transaction boundaries), and separating verified execution facts from unverified external telemetry.
-  - **Neon & PostgreSQL Architecture (`docs/database-architecture.md`, `src/lib/postgresAdapterConfig.ts`):** Designing dual-path Neon WebSocket (`:443` `VercelPool`) vs. unpooled direct maintenance connections, keyset-paginated constant-memory SQL/NDJSON streaming backups, sequence `CACHE` tuning, and `CREATE INDEX CONCURRENTLY` strategies.
+  - **Neon & PostgreSQL Architecture (`docs/database-optimization.md`, `src/lib/postgresAdapterConfig.ts`):** Research and implementation notes for Neon database configuration, maintenance connections, backups, and schema optimization.
   - **Threat & Resource-Limit Modeling (`src/auth/graphql*.ts`):** Designing defense-in-depth protections against cyclic fragment explosions, deep selection nesting, unbounded relational/join list queries, slowloris request bodies, and credential leakage across `/api/graphql` and `/api/fgql`.
 
 ### 2.2 Full-Stack TypeScript & CMS Implementation Models

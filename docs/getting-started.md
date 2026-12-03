@@ -2,8 +2,8 @@
 
 ## Prerequisites
 
-- **Node.js 22+** (see `.nvmrc`)
-- **pnpm 10+** (`corepack enable pnpm`)
+- **Node.js 20.9 or newer.** Next.js 16 requires Node.js `>=20.9.0`; the repository pins Next.js 16.3.8.
+- **pnpm 10.30.0** (pinned in `package.json`; use Corepack to honor the pin).
 - A **Neon PostgreSQL project** with a dedicated development branch and pooled endpoint. Local development runs the app on your machine but still connects to Neon; local/Docker PostgreSQL is not a supported runtime.
 
 ## Installation
@@ -18,6 +18,7 @@
 2. Install dependencies:
 
    ```bash
+   corepack enable
    pnpm install --frozen-lockfile
    ```
 
@@ -33,7 +34,7 @@
    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
    ```
 
-   Keep the URL in the untracked `.env` file. Development mode can push schema changes, so never point local development at a production or shared application branch.
+   Keep the URL in the untracked `.env` file. Local development may push schema changes. Use a dedicated development branch and never point `pnpm dev` at a production or shared application database.
 
 5. Generate Payload TypeScript types, import map, Drizzle schema, GraphQL schema, and nav icons:
    ```bash
@@ -56,12 +57,13 @@ RESEND_API_KEY=
 RESEND_WEBHOOK_SECRET=
 ```
 
-Do not substitute `localhost`, a Docker service name, or a local PostgreSQL URL for the Neon URL. Keep `.env` out of Git.
+The configured application runtime uses Neon. Do not substitute `localhost` or a Docker service name for the database URL. Keep `.env` out of Git.
 
 ## Seed Initial Content & Start Development Server
 
 ```bash
-# Optional: seed portfolio sections, articles, projects, and Contact / Request-CV forms
+# Optional, destructive reset: clears configured content collections before inserting demo content.
+# Do not run against a database whose existing content you need to keep.
 pnpm run seed
 
 # Start Next.js + Payload dev server
@@ -77,13 +79,21 @@ Open:
 
 ## Key Scripts (`package.json`)
 
-| Command                 | Description                                                                                                     |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`              | Start Next.js + Payload in development mode                                                                     |
-| `pnpm run generate:all` | Generate `payload-types.ts`, `importMap.js`, DB schema, `schema.graphql`, and `nav-icons.css`                   |
-| `pnpm run seed`         | Seed portfolio content, globals, and default forms into PostgreSQL                                              |
-| `pnpm lint`             | Run ESLint across the repository                                                                                |
-| `pnpm run test:int`     | Run the Vitest integration & component test suite                                                               |
-| `pnpm run test:e2e`     | Run Playwright E2E + WCAG accessibility tests (uses bundled Chromium or auto-falls back to local Chrome / Edge) |
-| `pnpm test`             | Run full verification (`tsc --noEmit`, `lint`, `test:int`, `test:e2e`, `playwright --list`)                     |
-| `pnpm run build`        | Build optimized production bundle                                                                               |
+| Command | Description |
+| --- | --- |
+| `pnpm dev` | Start Next.js + Payload in development mode |
+| `pnpm run generate:all` | Generate Payload types, admin import map, DB schema, GraphQL schema, and nav icons |
+| `pnpm run seed` | Destructive demo reset: clears configured content collections, then inserts portfolio content and forms |
+| `pnpm lint` | Run ESLint across the repository |
+| `pnpm run test:int` | Run the Vitest integration and component suite |
+| `pnpm run test:int:postgres` | Run PostgreSQL-backed integration tests against a configured disposable database                          |
+| `pnpm run test:int:neon` | Run Neon-backed integration tests against a configured disposable Neon target |
+| `pnpm run test:e2e` | Run Playwright end-to-end and accessibility tests |
+| `pnpm test` | Run the package aggregate verification script |
+| `pnpm run build` | Build the optimized production bundle |
+
+`pnpm run seed` is a demo/reset operation, not a production migration or a non-destructive upsert. The generated snapshot helper under `src/seed/generated/` is a separate Database Manager output and is not invoked by this command.
+
+## Schema changes
+
+Use an isolated Neon branch for development. The development server can use Payload's schema-push behavior; production schema changes should use tracked migrations under `src/migrations/` and the `pnpm db:migrate:create`, `pnpm db:migrate:status`, and `pnpm db:migrate` commands. Do not mix schema push and migration execution against the same database. Back up shared or production data before applying a migration. See [Database optimization](database-optimization.md) for operational details.

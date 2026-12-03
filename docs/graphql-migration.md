@@ -1,8 +1,10 @@
-# GraphQL Migration — Architecture, Data Transfer Schema, Public Persisted Contract & Risk Register
+# Historical GraphQL Migration — Architecture, Data Transfer Schema, and Risk Register
 
 **Recorded:** 2026-11-10 (UTC)  
 **Branch:** `arena/4d099a79-pocms-payload` (branched from `admin-ui` @ `9efab2f112f9e3c9016a4c7214122425b7322cd2`)  
 **Implementation commits:** `9d28b45` (persisted GraphQL surface & PostgreSQL HTTP proof), `6ebadd9` (Next.js static worker memory & build optimization)
+
+> This is a dated implementation record, not the current project status or deployment runbook. The public persisted endpoint remains part of the application, but owner actions, CI references, branches, and risk statuses below describe the recorded 2026-11-10 snapshot. For the maintained endpoint contract, use [the API reference](./api.md) and [current persisted GraphQL status](./graphql/public-persisted-graphql.md).
 
 ---
 

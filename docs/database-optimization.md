@@ -1,32 +1,24 @@
 # PostgreSQL & Neon Database Architecture (`@payloadcms/db-vercel-postgres`)
 
-This document serves as the architectural reference, **Phase 0–3 Optimization Audit**, failure-classification registry, and prioritized corrective roadmap for the PoCMS database layer running on **Payload CMS v3.90.2** (`@payloadcms/db-vercel-postgres` / Drizzle ORM) backed by **Neon Serverless PostgreSQL**.
+This guide covers current database configuration and operations for **Payload CMS 3.90.2**, Drizzle, and the repository's documented Neon PostgreSQL runtime. Sections 3 and 4 retain a point-in-time Phase 0–3 audit and roadmap; treat those sections as historical analysis, not as the current implementation plan.
 
 ---
 
-## 1. Runtime Topology & Connection Lifecycle
+## 1. Current configuration and safe operations
 
-| Layer | Connection String | Transport | Pool Sizing & Timeouts |
-| :--- | :--- | :--- | :--- |
-| **Vercel Serverless / Next.js Runtime (`src/payload.config.ts`)** | `POSTGRES_URL` (`-pooler.` PgBouncer transaction-mode endpoint) | `@vercel/postgres` (`@neondatabase/serverless` WebSocket Pool) + Node DNS / DoH resilience (`src/lib/nodeDnsFallback.ts`) | `max: 5` (default serverless), `idleTimeoutMillis: 15_000`, `connectionTimeoutMillis: 10_000`, `maxUses: 7_500` (`src/lib/postgresPoolConfig.ts`) |
-| **Admin Database Workspace & Online Optimization (`src/plugins/databaseManager/`, `scripts/migrate-neon.mjs`)** | Prefers `POSTGRES_URL_NON_POOLING` (direct PostgreSQL session) and falls back to `POSTGRES_URL` | Dual-driver resilient executor: native TCP TLS (`pg.Client` on `:5432`) with automatic HTTPS `:443` Neon HTTP SQL fallback when local ISPs/firewalls drop `:5432` | Dedicated single-client session (`max: 1`) for `VACUUM`, `REINDEX`, `ANALYZE`, `CREATE INDEX CONCURRENTLY`, and Drizzle-aligned data migrations (`pnpm db:optimize`) |
+The source of truth for runtime database behavior is `src/payload.config.ts`, with pool/read-replica options in `src/lib/postgresAdapterConfig.ts` and schema hooks in `src/lib/postgresSchemaHooks.ts`. Tracked Payload migrations are in `src/migrations/`; generated schema files are outputs, not the source of truth.
 
-### Key Runtime Invariants (`Phase 0`, `R-01`–`R-05`)
-1. **Explicit Serverless Pool Bounds (`R-01`):** `@payloadcms/db-vercel-postgres` defaults to `pg.Pool({ max: 10 })` per Node isolate if `pool` is omitted. Passing `buildVercelPostgresPoolConfig()` caps each Fluid Compute / Lambda worker at `max: 5` and recycles idle sockets before Neon scale-to-zero suspend windows (`15s`).
-2. **Non-Blocking Request Telemetry (`R-02`):** Login success/failure audit entries (`src/collections/Users.ts`) and `/api/mail/webhooks/resend` receipt/signature-rejection events (`src/plugins/mailInbox/endpoints/webhookEndpoint.ts`) are dispatched via `enqueueAuditLog()` (`queueMicrotask`) so audit inserts never block user-facing HTTP responses or commit inside an open parent transaction.
-3. **Bounded Schema Introspection & Streaming Exports (`R-03`, `R-04`):**
-   - `/admin/database` aggregates columns, primary keys, foreign keys, and row estimates across **3 catalog queries total** (`O(1)` round-trips regardless of table count) instead of `3 × N` per-table queries.
-   - `exportStreamingSqlDump()` and `exportStreamingNdjsonDump()` stream table rows in keyset-paginated `500`-row chunks (`WHERE "id" > $cursor ORDER BY "id" ASC LIMIT 500`), keeping Node.js V8 heap usage flat.
-4. **Payload v3 Drizzle Schema Alignment (`R-06`, `R-08a`, `R-09a`, `R-10`, `R-11a`, `R-13a`, `R-14b`):**
-   - `phase1BeforeSchemaInit` (`src/lib/postgresSchemaHooks.ts`) mutates Payload's `adapter.rawTables` **before** Drizzle table materialization, making `src/payload-generated-schema.ts`, `pnpm dev` (`pushDevSchema`), and `pnpm db:optimize` **100% identical** with zero index or foreign-key churn:
-     - `mail_messages.thread_id` (`NOT NULL`) enforces `ON DELETE CASCADE` (`R-06`).
-     - `form_submissions.form_id` drops `.notNull()` at the SQL column level so `ON DELETE SET NULL` succeeds (`R-06`).
-     - All 7 `*_texts` tables build composite `(parent_id, path, "order")` B-tree indexes (`R-08a`).
-     - High-selectivity composite/covering B-tree indexes replace standalone boolean B-trees across `mail_threads`, `mail_messages`, `_articles_v`, `_projects_v`, and `payload_jobs` (`R-08a`, `R-09a`), while `mail_messages` and `mail_webhook_events` set `lockDocuments: false` (`R-09a`).
-   - `blocksAsJSON: true` on `vercelPostgresAdapter` (`R-10`) stores Form Builder polymorphic blocks in a single `forms.fields` `jsonb` column instead of 9 sparse `forms_blocks_*` join tables.
-   - `Users.legacyRoles` (`users_roles` + `enum_users_roles`) is retired (`R-11a`, with lossless SQL migration into `users_rels` -> `roles`), and `Projects` ↔ `Skills` are linked via Payload's `relationship` (`Projects.relatedSkills`, `SiteSettings.knowsAboutSkills`) + zero-storage virtual `join` (`Skills.relatedProjects`).
-   - `phase3BeforeSchemaInit` (`R-13a`) registers `mail_message_bodies` in both `schema.tables` and `adapter.rawTables` so cold MIME payloads (`sanitized_html`, `quoted_history_text`, `headers_snapshot`) live in a lazy-loaded 1:1 sidecar table (`ON DELETE CASCADE`) with private Vercel Blob cold archival (`archiveColdMailBodies`).
-   - `tuneHighWriteSequencesCache` (`R-14b`) configures `CACHE 64` on all 6 high-write PostgreSQL `serial` primary key sequences (`audit_logs_id_seq`, `payload_jobs_id_seq`, `_articles_v_id_seq`, `_projects_v_id_seq`, `mail_webhook_events_id_seq`, `mail_messages_id_seq`) with zero Drizzle `pushDevSchema()` drift.
+| Command | Purpose |
+| :--- | :--- |
+| `pnpm db:migrate:status` | Compare local migration files with the database migration ledger |
+| `pnpm db:migrate:create` | Generate a Payload migration from schema changes |
+| `pnpm db:migrate` | Apply pending tracked migrations |
+| `pnpm db:optimize` | Run the repository's online database optimization/backfill routines |
+| `pnpm db:optimize-indexes` | Synchronize the configured online indexes |
+
+Use a dedicated Neon development branch for local work. Development may use Payload schema push; the configured test mode disables push unless a verified test harness explicitly enables it. Use tracked migrations for shared or production databases, and do not mix schema push and migration execution against the same database. Back up shared or production data before applying a migration. The current tracked migration is registered through `src/migrations/index.ts`.
+
+The migration wrapper in `scripts/migrate-neon.mjs` supports status, create, migrate, and optimization operations. Maintenance commands may prefer `POSTGRES_URL_NON_POOLING`; see [`.env.example`](../.env.example) for supported environment variables and [Getting started](getting-started.md) for local setup.
 
 ---
 
@@ -71,9 +63,11 @@ ALTER SEQUENCE "public"."mail_messages_id_seq" CACHE 64;
 
 ---
 
-## 3. Comprehensive Phase 0–3 Audit Report (`completed`, `undone`, and `deferred`)
+## 3. Historical Phase 0–3 audit snapshot
 
-Every action and sub-step across **Phase 0 through Phase 3** — including the deferred items **`R-11`** and **`R-14`** — has been audited against official **Payload CMS v3.90.2** documentation (`docs/database/migrations.mdx`, `docs/database/postgres.mdx`, `docs/fields/join.mdx`) and **`@payloadcms/drizzle@3.90.2` / `drizzle-kit@0.31.7`** source & runtime behavior.
+> **Historical, not current-state guidance.** The following audit matrix and analysis were written before the tracked schema migration was added. Some file paths, migration status statements, and implementation details in this section reflect that earlier snapshot. Verify current behavior against the source files listed in Section 1 before acting on any row.
+
+This report records findings from a prior audit of Payload CMS 3.90.2 and its Drizzle integration. Its status labels describe the state at the time the audit was written, not necessarily the current repository.
 
 ### 3.1 Failure & Compatibility Classification Taxonomy
 
@@ -203,7 +197,9 @@ Source-level verification against `@payloadcms/drizzle@3.90.2` and `drizzle-kit@
 
 ---
 
-## 4. Prioritized Corrective Roadmap for Remaining `undone` Items
+## 4. Historical corrective roadmap (superseded)
+
+> This roadmap predates the tracked migration added in `src/migrations/`. Its recommendations are retained for context only; do not treat them as pending work without checking the current code and database plan.
 
 With **`R-11a`** (`Users.legacyRoles` retirement + `Projects` ↔ `Skills` relationship/join) and **`R-14b`** (`CACHE 64` on high-write `serial` sequences) now **completed** — and **`R-11b`** (raw `text[]`) and **`R-14a`** (child array `bigint identity`) permanently excluded as `incompatible with payload docs` — the remaining corrective roadmap for the four **`undone`** items is prioritized below:
 

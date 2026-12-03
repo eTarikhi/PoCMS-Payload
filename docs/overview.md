@@ -1,6 +1,6 @@
 # Overview
 
-PoCMS is a full-stack portfolio and editorial Content Management System built on **Payload CMS 3.90.2** and **Next.js 16 App Router**, backed by **PostgreSQL** (Neon / standard Postgres) and **Vercel Blob** cloud storage.
+PoCMS is a full-stack portfolio and editorial Content Management System built on **Payload CMS 3.90.2** and **Next.js 16 App Router**. Its configured application adapter is `@payloadcms/db-vercel-postgres`; Neon PostgreSQL is the documented runtime. Vercel Blob is optional and enabled when configured.
 
 ## Key features
 
@@ -12,7 +12,7 @@ PoCMS is a full-stack portfolio and editorial Content Management System built on
 - **Two-Tier `databaseManagerPlugin` (`/admin/database`)**: PostgreSQL vitals, pure-TypeScript logical backups, AES-256-GCM encrypted Vercel Blob vault, transactional restores, and Neon / Supabase / Prisma Tier-2 adapters
 - **Site-Wide `Codes` Global (`custom-code`)**: Governed `<head>`, CSS, after-footer, and `<body>` snippet injection with emergency env kill-switches
 - **Granular RBAC & Audit Trail**: Role-based collection/global/capability permissions (`Users`, `Roles`, `AuditLogs`)
-- **Automated Quality Gates**: TypeScript, ESLint, Vitest integration suites (`pnpm test:int`), Playwright + `@axe-core/playwright` E2E (`pnpm test:e2e`), and GitHub Actions CI (`.github/workflows/ci.yml`)
+- **Local verification**: TypeScript, ESLint, Vitest integration suites, and Playwright + `@axe-core/playwright` end-to-end/accessibility tests. See [Development](development.md) for the commands; this repository currently has no checked-in GitHub Actions workflow.
 
 ## Tech stack
 
@@ -21,8 +21,8 @@ PoCMS is a full-stack portfolio and editorial Content Management System built on
 | Framework | Next.js 16.3 (App Router, React 19, Turbopack) |
 | Headless CMS | Payload CMS 3.90.2 |
 | Language | TypeScript 5.7 |
-| Database | PostgreSQL 16 / Neon Serverless Postgres (`@payloadcms/db-vercel-postgres`, `pg`, `@neon/sdk`) |
+| Database | PostgreSQL through `@payloadcms/db-vercel-postgres`; Neon is the documented application runtime |
 | Object Storage | Vercel Blob (`@payloadcms/storage-vercel-blob`, `@vercel/blob`) with local `./media` fallback |
 | Transactional & Inbound Email | Resend (`@payloadcms/email-resend` + `mailInboxPlugin` webhooks) |
 | Testing | Vitest + Testing Library (`tests/int`), Playwright + `@axe-core/playwright` (`tests/e2e`) |
-| Containerization & CI | Docker (`Dockerfile`, `docker-compose.yml`) & GitHub Actions (`.github/workflows/ci.yml`) |
+| Deployment | Vercel (see [Deployment](deployment.md)) |

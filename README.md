@@ -1,58 +1,76 @@
 # PoCMS - Portfolio Content Management System
 
-[![Payload CMS](https://img.shields.io/badge/Payload%20CMS-3.0-blue)](https://payloadcms.com)
-[![TypeScript](https://img.shields.io/badge/TypeScript-84.4%25-blue)](https://www.typescriptlang.org)
+[![Payload CMS](https://img.shields.io/badge/Payload%20CMS-3.9-blue)](https://payloadcms.com)
+[![TypeScript](https://img.shields.io/badge/TypeScript-90%25-blue)](https://www.typescriptlang.org)
 [![PostgreSQL](https://img.shields.io/badge/Database-Neon%20PostgreSQL-336791)](https://neon.tech)
 [![Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-000000)](https://vercel.com)
 
 A modern Portfolio Content Management System built with Payload 3.0 Headless CMS for managing portfolio projects, content, media, and user authentication.
 
-## Documentation
+PoCMS is a portfolio and editorial CMS built with Payload CMS 3 and Next.js 16. It combines a public portfolio site with a Payload admin, backed by PostgreSQL and optional Vercel Blob storage.
 
-This project documentation is split across multiple files for easier maintenance:
+## Get started
+
+For local development, use Node.js 20.9 or newer, pnpm 10.30.0 (the version pinned by this repository), and a dedicated Neon development database branch. The app's documented runtime uses Neon; local PostgreSQL is not a supported development runtime.
+
+```bash
+git clone https://github.com/eTarikhi/PoCMS-Payload.git
+cd PoCMS-Payload
+pnpm install --frozen-lockfile
+```
+
+Copy `.env.example` to `.env`, set `PAYLOAD_SECRET` and `POSTGRES_URL` for your dedicated development branch, then run:
+
+```bash
+pnpm run generate:all
+pnpm dev
+```
+
+See [Getting started](docs/getting-started.md) for environment setup and database safety details.
+
+## What it includes
+
+- Portfolio pages, articles, projects, rich-text blocks, SEO metadata, redirects, feeds, and sitemaps
+- Payload admin with role-based access control, audit logging, and custom operational tools
+- Mail Inbox and Database Manager plugins
+- REST APIs, admin-gated GraphQL, and a public persisted GraphQL read endpoint
+- Vitest integration tests and Playwright end-to-end/accessibility tests
+
+## Local URLs
+
+| Area | URL |
+| --- | --- |
+| Public site | `http://localhost:3000` |
+| Payload admin | `http://localhost:3000/admin` |
+| Mail Inbox | `http://localhost:3000/admin/inbox` |
+| Database Manager | `http://localhost:3000/admin/database` |
+| Payload REST API | `http://localhost:3000/api` |
+| Admin GraphQL | `http://localhost:3000/api/graphql` |
+| Public persisted GraphQL | `http://localhost:3000/api/fgql` |
+
+## Documentation
 
 - [Documentation index](docs/README.md)
 - [Overview](docs/overview.md)
 - [Getting started](docs/getting-started.md)
 - [Project structure](docs/project-structure.md)
 - [API reference](docs/api.md)
-- [Database architecture & Neon roadmap](docs/database-architecture.md)
 - [Deployment](docs/deployment.md)
 - [Development and troubleshooting](docs/development.md)
 - [Contributing](docs/contributing.md)
 
-## Quick access
-
-- Public site: `http://localhost:3000`
-- Admin panel: `http://localhost:3000/admin`
-- Mail Inbox: `http://localhost:3000/admin/inbox`
-- Database Manager: `http://localhost:3000/admin/database`
-- REST API: `http://localhost:3000/api`
-- Admin GraphQL API (signed-in user with an Admin-panel role): `http://localhost:3000/api/graphql`
-
-## Tech stack
+## Stack
 
 | Layer | Technology |
 | --- | --- |
-| CMS Framework | Payload CMS 3.0 |
-| Runtime | Node.js |
-| Language | TypeScript (84.4%) |
-| Database | Neon PostgreSQL |
-| File Storage | Vercel Blob |
-| Deployment | Vercel |
-| Package Manager | pnpm |
-| Containerization | Docker |
-
-## Features
-
-- Payload 3.0 Headless CMS
-- Neon serverless PostgreSQL
-- Vercel Blob storage
-- Built-in authentication and RBAC
-- Rich media management
-- Payload REST and Admin-gated GraphQL APIs
-- Type-safe TypeScript codebase
-- Docker support
+| Framework | Next.js 16.3 (App Router, React 19, Turbopack) |
+| Headless CMS | Payload CMS 3.90.2 |
+| Language | TypeScript 5.7 |
+| Database | PostgreSQL through `@payloadcms/db-vercel-postgres`; Neon is the documented application runtime |
+| Object Storage | Vercel Blob (`@payloadcms/storage-vercel-blob`, `@vercel/blob`) with local `./media` fallback |
+| Transactional & Inbound Email | Resend (`@payloadcms/email-resend` + `mailInboxPlugin` webhooks) |
+| Testing | Vitest + Testing Library (`tests/int`), Playwright + `@axe-core/playwright` (`tests/e2e`) |
+| Deployment | Vercel (see [Deployment](deployment.md)) |
 
 ## Content use cases
 
@@ -67,34 +85,6 @@ PoCMS is designed for a wide range of portfolio and content-driven websites. Typ
 - Contact and inquiry content with location, social links, and form CTAs
 - Custom collections for certifications, resources, projects, or creative assets
 
-## Deployment use cases
+## License and support
 
-This project is ready for modern deployment patterns and production delivery workflows:
-
-- Deploy the app to Vercel with auto-generated previews for every branch
-- Run the stack with Docker Compose for local development and testing
-- Connect a Neon PostgreSQL database for serverless, scalable content storage
-- Store media assets in Vercel Blob for global delivery and simplified asset management
-- Publish a production frontend with secure environment variables and custom domains
-- Use a CI/CD-friendly structure that supports staging, preview, and release flows
-
-## Development use cases
-
-The project supports a smooth developer workflow for building and iterating quickly:
-
-- Start locally with `pnpm dev` and iterate on content models in real time
-- Add or update collections and custom endpoints from the `src` directory
-- Use Payload migrations when changing schema, fields, or database structure
-- Test locally with Vitest and browser-level checks before shipping changes
-- Maintain a clean docs layout with dedicated guides for setup, API, deployment, and troubleshooting
-- Extend the project with custom blocks, pages, and portfolio-specific content models
-
-## License
-
-See [LICENSE](LICENSE).
-
-## Support
-
-- [GitHub Issues](https://github.com/eTarikhi/PoCMS-Payload/issues)
-- [Payload CMS Docs](https://payloadcms.com/docs)
-- [Payload Community Discord](https://discord.com/invite/payload)
+See [LICENSE](LICENSE). For project questions or bug reports, use [GitHub Issues](https://github.com/eTarikhi/PoCMS-Payload/issues).

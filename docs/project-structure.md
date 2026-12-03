@@ -1,55 +1,63 @@
 # Project structure
 
+The repository is a Next.js App Router application with Payload configured in the same process. This tree highlights maintained source areas; generated files and less frequently used modules are not listed exhaustively.
+
 ```text
 PoCMS-Payload/
-├── .github/workflows/
-│   └── ci.yml                 # GitHub Actions CI (typecheck, lint, Vitest, build, Playwright E2E)
-├── docs/
-│   └── database-architecture.md # PostgreSQL & Neon Phase 0–3 audit, DDL reference & roadmap
-├── public/                    # Static portfolio assets, icons, and webmanifest
+├── docs/                         # User, operator, and contributor guides
+├── public/                       # Static portfolio images and assets
 ├── scripts/
-│   ├── dns-fallback.mjs       # DoH / public DNS & Node 24 Neon WebSocket ErrorEvent shim
-│   ├── generate.mjs           # Payload types, importMap, DB schema & GraphQL generator
-│   ├── generate-nav-icons.mjs # Scoped admin sidebar CSS icon generator
-│   └── migrate-neon.mjs       # Neon unpooled/HTTP-fallback optimizer & migration runner
+│   ├── generate.mjs              # Payload types, schema, GraphQL, and import-map generation
+│   ├── generate-nav-icons.mjs    # Admin navigation icon stylesheet generation
+│   ├── dns-fallback.mjs          # DNS helper used by database tooling
+│   └── migrate-neon.mjs          # Migration status/create/run and optimization commands
 ├── src/
-│   ├── access/                # Capability-based RBAC, role helpers, and orderable/draft hooks
 │   ├── app/
-│   │   ├── (frontend)/        # Public Next.js portfolio, /articles, /projects, /contact & styles
-│   │   ├── (payload)/         # Payload Admin UI (/admin/*), REST (/api/*) & Admin-gated GraphQL (/api/graphql)
-│   │   ├── feed.xml/          # RSS 2.0 + Atom syndication route (/feed.xml)
-│   │   ├── og/                # Branded 1200x630 Dynamic Open Graph ImageResponse route (/og)
-│   │   ├── robots.ts          # Dynamic robots.txt route
-│   │   └── sitemap.ts         # Dynamic sitemap.xml route
-│   ├── blocks/                # Lexical custom blocks (Code, CodeTabs, Callout, Metrics, Diagram, Media)
-│   ├── collections/           # Payload collections (Articles, Projects, Media, Users, Roles, AuditLogs, …)
-│   ├── components/admin/      # Custom Admin views (/admin/inbox, /admin/database, /admin/system, /admin/jobs) & widgets
-│   ├── endpoints/             # Custom authenticated REST endpoints (jobs, versions, media-frame, devtools)
-│   ├── fields/                # Reusable Payload field builders (mediaBlocks, richText, color, url)
-│   ├── globals/               # Site-wide singletons (Header, SiteSettings, Navigation, Footer, CustomCode)
-│   ├── integrations/          # Server-side Vercel, Google PageSpeed/CrUX & GitHub Actions clients
-│   ├── jobs/                  # Payload Jobs Queue tasks & schedules
-│   ├── lib/                   # Security headers, secret validation, system diagnostics & stream helpers
-│   ├── plugins/               # Modular Payload plugins:
-│   │   ├── databaseManager/   #   PostgreSQL console, AES-256-GCM backups, restores & Neon/Supabase/Prisma adapters
-│   │   ├── mailInbox/         #   Resend inbound/outbound 3-pane inbox, Svix webhooks, SSE & form bridge
-│   │   ├── adminUI.ts         #   Admin navigation, custom views & dashboard widget registration
-│   │   ├── auditLog.ts        #   Automatic collection/global mutation audit logging
-│   │   ├── formBuilder.ts     #   Contact & Request-CV form builder with honeypot & rate limiting
-│   │   └── seoAndRedirects.ts #   Tabbed per-document SEO fields & 301/302 redirects
-│   ├── seed/                  # Idempotent portfolio & forms database seeder
-│   └── payload.config.ts      # Root Payload CMS configuration
+│   │   ├── (frontend)/           # Public portfolio pages, components, and data readers
+│   │   ├── (payload)/            # Payload admin and /api routes, including GraphQL and FGQL
+│   │   ├── feed.xml/             # RSS and Atom feed route
+│   │   ├── og/                   # Dynamic Open Graph image route
+│   │   ├── robots.ts             # robots.txt
+│   │   └── sitemap.ts            # sitemap.xml
+│   ├── access/                   # RBAC, role helpers, and collection hooks
+│   ├── auth/                     # GraphQL and authentication request protections
+│   ├── blocks/                   # Custom Lexical blocks
+│   ├── collections/              # Payload collections and content models
+│   ├── components/admin/         # Custom Payload admin views, fields, and widgets
+│   ├── endpoints/                # Custom Payload endpoints
+│   ├── fields/                   # Shared Payload field definitions
+│   ├── fgql/                     # Public persisted GraphQL registry and execution helpers
+│   ├── globals/                  # Site-wide Payload globals
+│   ├── integrations/             # Server-side external service clients
+│   ├── jobs/                     # Payload job configuration and shared job helpers
+│   ├── lib/                      # Database, cache, security, and runtime helpers
+│   ├── migrations/               # Tracked Payload schema migrations
+│   ├── plugins/
+│   │   ├── databaseManager/      # Database diagnostics, backups, restore, and provider adapters
+│   │   ├── mailInbox/            # Resend inbox, webhooks, jobs, and realtime services
+│   │   ├── adminUI.ts            # Admin navigation, views, and widgets
+│   │   ├── auditLog.ts           # Audit logging plugin
+│   │   ├── formBuilder.ts        # Forms and submission protections
+│   │   └── seoAndRedirects.ts    # SEO fields and redirects
+│   ├── seed/                     # Demo/reset seed and generated database snapshot helpers
+│   └── payload.config.ts         # Root Payload configuration
 ├── tests/
-│   ├── int/                   # Vitest integration & UI test suites
-│   └── e2e/                   # Playwright browser & @axe-core/playwright accessibility specs
-├── .env.example               # Comprehensive documented environment variable template
-├── Dockerfile                 # Multi-stage standalone production container
-├── docker-compose.yml         # Local PostgreSQL 16 + Next.js/Payload stack
-└── next.config.ts             # Next.js 16 + withPayload configuration & security headers
+│   ├── e2e/                      # Playwright browser and accessibility tests
+│   ├── helpers/                  # Shared test setup
+│   ├── int/                      # Vitest integration/component tests
+│   └── integration/              # PostgreSQL and Neon integration harnesses
+├── .env.example                  # Environment variable reference
+├── package.json                  # Scripts, runtime requirements, and package-manager pin
+└── next.config.ts                # Next.js and Payload integration settings
 ```
 
 ## Architectural boundaries
 
-- **Frontend / Admin Style Isolation**: `src/app/(frontend)` uses Bootstrap 5 + scoped `.pocms-*` / CSS Modules without loading Tailwind CSS, while `src/components/admin` uses `acn:`-prefixed Tailwind v4 utilities so Payload Admin styles never collide.
-- **RSC Projection Discipline**: All frontend database reads go through `src/app/(frontend)/lib/payload-source.ts` with explicit `select` projections and granular Next.js cache tags (`revalidateTag`), keeping static/ISR pages fast and decoupled from Admin mutations.
-- **Modular Plugins**: Subsystems such as `mailInboxPlugin` and `databaseManagerPlugin` encapsulate their own collections, endpoints, workflows, and Admin views cleanly via Payload's plugin API.
+- **Public site and admin:** `(frontend)` owns public pages and their data readers. `(payload)` contains the Payload admin and API routes. The public persisted GraphQL endpoint is a restricted read surface; admin GraphQL is authenticated.
+- **Database configuration:** `src/payload.config.ts` configures the Payload adapter, migrations, jobs, collections, globals, and plugins. Environment-specific pool and replica options are resolved in `src/lib/postgresAdapterConfig.ts`.
+- **Frontend data access:** Public data access and cache invalidation helpers live in `src/app/(frontend)/lib/`. Keep projections and cache tags aligned when changing content models.
+- **Plugin boundaries:** Database Manager and Mail Inbox each own their supporting endpoints, collections, and services under `src/plugins/`.
+- **Generated artifacts:** Run `pnpm run generate:all` after changing Payload collections, globals, or admin component references. Generated output is not the source of truth; check `.gitignore` and the generation script for which outputs are committed.
+- **Schema changes:** Tracked migrations live in `src/migrations/`. Follow the push-versus-migrations guidance in [Database optimization](database-optimization.md) before applying schema changes to a shared or production database.
+
+> **Seed safety:** `pnpm run seed` clears configured content collections before inserting demo content. It is not a safe production deployment step. A generated snapshot helper under `src/seed/generated/` is separate from that command.

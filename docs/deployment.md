@@ -13,51 +13,20 @@
 4. Optional production integrations:
    - **Email & Mail Inbox**: `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET` (webhook target: `POST https://<your-domain>/api/webhooks/resend`), `CONTACT_NOTIFICATION_EMAIL`
    - **Scheduled Jobs**: `CRON_SECRET`
-   - **Neon Serverless Pool & Read Replicas** (see [Database architecture & Neon roadmap](database-architecture.md)): `POSTGRES_POOL_MAX` (defaults to `4` on cloud hosts), `POSTGRES_POOL_IDLE_TIMEOUT_MS` (`5000`), `POSTGRES_READ_REPLICA_URLS`, `PAYLOAD_SKIP_ON_INIT_CHECKS`
+   - **Neon pool and read replicas** (see [Database optimization](database-optimization.md)): `POSTGRES_POOL_MAX`, `POSTGRES_POOL_IDLE_TIMEOUT_MS`, `POSTGRES_READ_REPLICA_URLS`, `PAYLOAD_SKIP_ON_INIT_CHECKS`
    - **Database Tier-2 & Encrypted Vault**: `NEON_API_KEY`, `DATABASE_BACKUP_SECRET`, `DATABASE_BLOB_READ_WRITE_TOKEN`
    - **Admin Dashboard Widgets**: `VERCEL_TOKEN`, `VERCEL_PROJECT_ID`, `VERCEL_TEAM_ID`, `GOOGLE_API_KEY`, `GITHUB_REPOSITORY`, `GITHUB_TOKEN`
-5. Deploy!
+5. Confirm the deployment uses the intended production database branch and deploy.
 
----
-
-## Docker & Self-Hosted Deployment
-
-Docker packages the app; it does not provide its database. **Neon PostgreSQL remains the supported runtime in local development, Docker, and production.** Configure the container with a pooled `POSTGRES_URL` for the appropriate Neon branch. Do not use a local PostgreSQL service, Compose alias, or `host.docker.internal` database URL. Use a separate Neon branch for development; do not point a development container at a production branch because development schema push is enabled by Payload.
-
-### Development with Docker Compose
-
-The Compose app service reads `.env`; set `POSTGRES_URL` there to the dedicated Neon development branch before starting it:
-
-```bash
-cp .env.example .env
-# Edit .env and configure POSTGRES_URL with the pooled URL for your Neon development branch.
-docker compose up -d
-```
-
-The Compose stack does not start PostgreSQL. The Neon endpoint remains external to Docker.
-
-### Standalone Production Container (`Dockerfile`)
-
-`Dockerfile` automatically sets `DOCKER_BUILD=true`, activating `output: 'standalone'` in `next.config.ts` and running `pnpm run generate:all` prior to `pnpm run build`. Supply secrets via your deployment environment or secret manager; do not put real connection URLs or credentials in shell history:
-
-```bash
-docker build -t pocms-payload .
-docker run --rm -p 3000:3000 \
-  -e NODE_ENV=production \
-  -e PAYLOAD_SECRET="$PAYLOAD_SECRET" \
-  -e POSTGRES_URL="$POSTGRES_URL" \
-  -e NEXT_PUBLIC_SITE_URL="https://your-domain.example" \
-  pocms-payload
-```
-
----
+This repository currently documents Vercel as its deployment target. Dockerfiles, Compose configuration, and a checked-in GitHub Actions workflow are not present.
 
 ## Production Checklist
 
 - [ ] `PAYLOAD_SECRET` is a unique 32-byte (64-hex-character) random secret
 - [ ] `NEXT_PUBLIC_SITE_URL` matches the live HTTPS domain (no trailing slash)
 - [ ] `POSTGRES_URL` (pooled) and `POSTGRES_URL_NON_POOLING` (direct) are configured
-- [ ] Run `pnpm db:optimize` for zero-lock `CONCURRENTLY` Drizzle-aligned index & backfill sync over `POSTGRES_URL_NON_POOLING` (and `pnpm db:migrate` when operating with tracked versioned migrations and `push: false`)
+- [ ] Review and apply pending tracked Payload migrations to the intended production database using `pnpm db:migrate`; take a backup first and do not mix schema push with migration execution on the same database
+- [ ] Run `pnpm db:optimize` only when the required maintenance/backfill work is intended; configure the direct connection URL where required
 - [ ] `BLOB_READ_WRITE_TOKEN` is set for persistent media and private mail attachments
 - [ ] `RESEND_API_KEY` and `RESEND_WEBHOOK_SECRET` are set if inbound/outbound mail is enabled
-- [ ] GitHub Actions CI (`.github/workflows/ci.yml`) is green before merging to production
+- [ ] Run the repository's local typecheck, lint, integration, and end-to-end checks before deploying (see [Development](development.md))

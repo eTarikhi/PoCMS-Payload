@@ -10,7 +10,7 @@
    ```bash
    pnpm run generate:all
    ```
-   *(Note: Generated artifacts such as `src/payload-types.ts`, `src/payload-generated-schema.ts`, `src/app/(payload)/admin/importMap.js`, `schema.graphql`, and `src/styles/admin/nav-icons.css` are gitignored and generated automatically in CI/builds.)*
+   *(Note: Generated artifacts such as `src/payload-types.ts`, `src/payload-generated-schema.ts`, the Payload admin import map, `schema.graphql`, and `src/styles/admin/nav-icons.css` are generated locally and are not the source of truth. The `prebuild` script also runs code generation before `pnpm run build`; this repository currently has no checked-in CI workflow.)*
 3. Start the dev server:
    ```bash
    pnpm dev
